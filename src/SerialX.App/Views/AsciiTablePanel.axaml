@@ -1,0 +1,49 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SerialX.App.ViewModels"
+             xmlns:models="using:SerialX.App.Models"
+             x:Class="SerialX.App.Views.AsciiTablePanel"
+             x:DataType="vm:AsciiTableViewModel">
+
+  <Grid RowDefinitions="Auto,Auto,*" Margin="8" RowSpacing="8">
+    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+      <TextBlock Text="筛选" VerticalAlignment="Center" />
+      <TextBox Text="{Binding Filter}" Width="160" />
+      <Button Content="应用" Click="OnApplyFilter" />
+      <TextBlock Text="{Binding StatusMessage}" FontSize="12" Foreground="#888" VerticalAlignment="Center" />
+    </StackPanel>
+
+    <Border Grid.Row="1" Padding="6,4" CornerRadius="4" Background="#1A808080">
+      <Grid ColumnDefinitions="60,70,70,80,180,*" ColumnSpacing="4">
+        <TextBlock Grid.Column="0" Text="字符" FontWeight="SemiBold" />
+        <TextBlock Grid.Column="1" Text="十进制" FontWeight="SemiBold" />
+        <TextBlock Grid.Column="2" Text="十六进制" FontWeight="SemiBold" />
+        <TextBlock Grid.Column="3" Text="八进制" FontWeight="SemiBold" />
+        <TextBlock Grid.Column="4" Text="二进制" FontWeight="SemiBold" />
+        <TextBlock Grid.Column="5" Text="名称" FontWeight="SemiBold" />
+      </Grid>
+    </Border>
+
+    <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+      <ItemsControl ItemsSource="{Binding Entries}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="models:AsciiEntryModel">
+            <Button HorizontalContentAlignment="Stretch" Padding="4,2" Margin="0,1"
+                    Background="Transparent" Click="OnCopy" Tag="{Binding .}"
+                    FontFamily="Consolas,Monaco,monospace" FontSize="11">
+              <Grid ColumnDefinitions="60,70,70,80,180,*" ColumnSpacing="4">
+                <TextBlock Grid.Column="0" Text="{Binding Character}" />
+                <TextBlock Grid.Column="1" Text="{Binding DecimalText}" />
+                <TextBlock Grid.Column="2" Text="{Binding Hex}" />
+                <TextBlock Grid.Column="3" Text="{Binding Octal}" />
+                <TextBlock Grid.Column="4" Text="{Binding Binary}" />
+                <TextBlock Grid.Column="5" Text="{Binding Name}" />
+              </Grid>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </Grid>
+
+</UserControl>

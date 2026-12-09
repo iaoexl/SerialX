@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://serialx.local/schemas/session.schema.json",
+  "title": "SerialX 会话配置",
+  "description": "对应 contracts/serialx.proto 的 SessionConfig。字段名使用 camelCase。",
+  "type": "object",
+  "required": ["schema", "sessions"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "type": "integer",
+      "const": 1
+    },
+    "sessions": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 16,
+      "items": { "$ref": "#/$defs/session" }
+    }
+  },
+  "$defs": {
+    "session": {
+      "type": "object",
+      "required": ["id", "name", "transport", "framer"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "transport": { "$ref": "#/$defs/transport" },
+        "framer": { "$ref": "#/$defs/framer" },
+        "codec": { "$ref": "#/$defs/codec" },
+        "capture": { "$ref": "#/$defs/capture" }
+      }
+    },
+
+    "transport": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "enum": ["serial", "tcp-client", "tcp-server", "udp", "mqtt", "virtual-loopback"]
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "serial" } } },
+          "then": {
+            "required": ["port", "baud"],
+            "properties": {
+              "port": { "type": "string", "pattern": "^(COM[0-9]{1,3}|/dev/[A-Za-z0-9._/-]+)$" },
+              "baud": { "type": "integer", "minimum": 110, "maximum": 4000000 },
+              "dataBits": { "type": "integer", "enum": [5, 6, 7, 8], "default": 8 },
+              "parity": { "enum": ["none", "odd", "even", "mark", "space"], "default": "none" },
+              "stopBits": { "enum": [1, 1.5, 2], "default": 1 },
+              "flow": { "enum": ["none", "xon-xoff", "rts-cts", "dsr-dtr"], "default": "none" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "tcp-client" } } },
+          "then": {
+            "required": ["host", "port"],
+            "properties": {
+              "host": { "type": "string", "minLength": 1 },
+              "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+              "bindInterface": { "type": "string" },
+              "reconnect": { "$ref": "#/$defs/reconnect" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "tcp-server" } } },
+          "then": {
+            "required": ["port"],
+            "properties": {
+              "bindAddress": { "type": "string", "default": "0.0.0.0" },
+              "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+              "maxClients": { "type": "integer", "minimum": 1, "maximum": 16, "default": 4 }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "udp" } } },
+          "then": {
+            "required": ["localPort"],
+            "properties": {
+              "localAddress": { "type": "string", "default": "0.0.0.0" },
+              "localPort": { "type": "integer", "minimum": 1, "maximum": 65535 },
+              "remoteHost": { "type": "string" },
+              "remotePort": { "type": "integer", "minimum": 1, "maximum": 65535 },
+              "broadcast": { "type": "boolean", "default": false }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "mqtt" } } },
+          "then": {
+            "required": ["broker"],
+            "properties": {
+              "broker": { "type": "string", "pattern": "^mqtts?://" },
+              "clientId": { "type": "string" },
+              "username": { "type": "string" },
+              "password": { "type": "string" },
+              "subscribeTopic": { "type": "string" },
+              "publishTopic": { "type": "string" },
+              "qos": { "type": "integer", "enum": [0, 1, 2], "default": 0 },
+              "cleanSession": { "type": "boolean", "default": true }
+            }
+          }
+        }
+      ]
+    },
+
+    "reconnect": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maxAttempts": { "type": "integer", "minimum": 0, "maximum": 100000, "default": 0, "description": "0 表示无限" },
+        "delayMs": { "type": "integer", "minimum": 0, "maximum": 600000, "default": 0, "description": "0 表示自动退避" }
+      }
+    },
+
+    "framer": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["idle", "delimiter", "fixed-length", "length-field"] }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "idle" } } },
+          "then": {
+            "properties": {
+              "gapMs": { "type": "integer", "minimum": 1, "maximum": 5000, "default": 20 },
+              "maxFrame": { "type": "integer", "minimum": 1, "maximum": 4194304, "default": 4096 }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "delimiter" } } },
+          "then": {
+            "required": ["delimiter"],
+            "properties": {
+              "delimiter": { "type": "string", "pattern": "^([0-9A-Fa-f]{2})+$", "description": "十六进制字符串，如 0D0A" },
+              "includeDelimiter": { "type": "boolean", "default": true },
+              "maxFrame": { "type": "integer", "minimum": 1, "maximum": 4194304, "default": 4096 }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "fixed-length" } } },
+          "then": {
+            "required": ["length"],
+            "properties": {
+              "length": { "type": "integer", "minimum": 1, "maximum": 4194304 }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "length-field" } } },
+          "then": {
+            "required": ["lengthOffset", "lengthSize"],
+            "properties": {
+              "header": { "type": "string", "pattern": "^([0-9A-Fa-f]{2})*$" },
+              "lengthOffset": { "type": "integer", "minimum": 0, "maximum": 64 },
+              "lengthSize": { "enum": [1, 2, 4] },
+              "littleEndian": { "type": "boolean", "default": true },
+              "includesHeader": { "type": "boolean", "default": false },
+              "maxFrame": { "type": "integer", "minimum": 1, "maximum": 4194304, "default": 4096 }
+            }
+          }
+        }
+      ]
+    },
+
+    "codec": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "display": { "enum": ["hex", "ascii", "mixed"], "default": "hex" },
+        "showTimestamp": { "type": "boolean", "default": true },
+        "parseEscapes": { "type": "boolean", "default": false },
+        "textEncoding": { "type": "string", "default": "utf-8" }
+      }
+    },
+
+    "capture": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean", "default": true },
+        "directory": { "type": "string", "default": "./captures" },
+        "ringMb": { "type": "integer", "minimum": 0, "maximum": 102400, "default": 500 }
+      }
+    }
+  }
+}

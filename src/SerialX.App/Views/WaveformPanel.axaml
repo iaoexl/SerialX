@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SerialX.App.ViewModels"
+             xmlns:ScottPlot="clr-namespace:ScottPlot.Avalonia;assembly=ScottPlot.Avalonia"
+             x:Class="SerialX.App.Views.WaveformPanel"
+             x:DataType="vm:WaveformViewModel">
+
+  <Grid RowDefinitions="Auto,*,Auto" Margin="8" RowSpacing="6">
+    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8">
+      <TextBlock Text="多通道波形（X: 相对时间 ms，Y: 帧长）" FontSize="12" FontWeight="SemiBold" />
+      <Button Content="清空" Command="{Binding ClearCommand}" />
+    </StackPanel>
+
+    <ScottPlot:AvaPlot Grid.Row="1" x:Name="WavePlot" MinHeight="220" />
+
+    <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="12">
+      <TextBlock Text="{Binding SampleCountDisplay, StringFormat='采样点 {0}'}" FontSize="12" />
+      <TextBlock Text="{Binding RenderedPointCount, StringFormat='绘制点 {0}'}" FontSize="12" />
+      <TextBlock Text="{Binding LastRefreshMs, StringFormat='刷新耗时 {0}'}" FontSize="12" />
+      <TextBlock Text="抽稀上限 2000 点/通道" FontSize="12" Foreground="#888" />
+    </StackPanel>
+  </Grid>
+
+</UserControl>

@@ -1,0 +1,34 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SerialX.App.ViewModels"
+             x:Class="SerialX.App.Views.BatchSendPanel"
+             x:DataType="vm:BatchSendViewModel">
+
+  <Grid RowDefinitions="Auto,Auto,*" Margin="8" RowSpacing="8">
+    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+      <TextBlock Text="目标" VerticalAlignment="Center" />
+      <ComboBox ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedTarget}" Width="90" />
+      <TextBlock Text="间隔 ms" VerticalAlignment="Center" />
+      <NumericUpDown Value="{Binding IntervalMs}" Minimum="0" Maximum="600000" Width="100" />
+      <Button Content="开始 / 停止" Command="{Binding ToggleCommand}" />
+      <TextBlock Text="{Binding StatusMessage}" FontSize="12" Foreground="#888" VerticalAlignment="Center" />
+    </StackPanel>
+
+    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+      <TextBox Text="{Binding NewFrameHex}" PlaceholderText="HEX 帧，例如 11 AA" Width="220" />
+      <Button Content="添加" Command="{Binding AddFrameCommand}" />
+    </StackPanel>
+
+    <ListBox Grid.Row="2" ItemsSource="{Binding Items}">
+      <ListBox.ItemTemplate>
+        <DataTemplate>
+          <Grid ColumnDefinitions="*,120">
+            <TextBlock Grid.Column="0" Text="{Binding Hex}" FontFamily="Consolas,Monaco,monospace" />
+            <TextBlock Grid.Column="1" Text="{Binding State}" />
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </Grid>
+
+</UserControl>

@@ -1,0 +1,44 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SerialX.App.ViewModels"
+             x:Class="SerialX.App.Views.RulesPanel"
+             x:DataType="vm:RulesViewModel">
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Spacing="8" Margin="8">
+      <TextBlock Text="规则引擎" FontSize="12" FontWeight="SemiBold" />
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <Button Content="新增规则" Command="{Binding AddRuleCommand}" />
+        <Button Content="应用规则" Command="{Binding ApplyCommand}" />
+      </StackPanel>
+
+      <ItemsControl ItemsSource="{Binding Rules}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border BorderThickness="1" BorderBrush="#33808080" CornerRadius="4" Padding="6" Margin="0,4">
+              <StackPanel Spacing="4">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <CheckBox Grid.Column="0" IsChecked="{Binding Enabled}" Margin="0,0,6,0" />
+                  <TextBox Grid.Column="1" Text="{Binding Name}" />
+                  <Button Grid.Column="2" Content="删除" Margin="6,0,0,0"
+                          Command="{Binding $parent[ItemsControl].((vm:RulesViewModel)DataContext).RemoveRuleCommand}"
+                          CommandParameter="{Binding}" />
+                </Grid>
+                <ComboBox ItemsSource="{Binding $parent[ItemsControl].((vm:RulesViewModel)DataContext).Kinds}"
+                          SelectedItem="{Binding Kind}" />
+                <TextBlock Text="匹配 HEX 前缀（留空匹配全部）" FontSize="12" />
+                <TextBox Text="{Binding MatchHex}" />
+                <TextBlock Text="回复 HEX（自动应答）" FontSize="12" />
+                <TextBox Text="{Binding ReplyHex}" />
+                <TextBlock Text="脚本名（触发器）" FontSize="12" />
+                <TextBox Text="{Binding ScriptName}" />
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <TextBlock Text="{Binding LastAction}" TextWrapping="Wrap" FontSize="12" Foreground="#888" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

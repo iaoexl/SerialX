@@ -1,0 +1,66 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SerialX.App.ViewModels"
+             x:Class="SerialX.App.Views.DataConverterPanel"
+             x:DataType="vm:DataConverterViewModel">
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Spacing="10" Margin="8">
+
+      <TextBlock Text="HEX ↔ ASCII" FontSize="12" FontWeight="SemiBold" />
+      <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+        <TextBlock Text="文本编码" VerticalAlignment="Center" />
+        <ComboBox ItemsSource="{Binding TextEncodings}" SelectedItem="{Binding SelectedTextEncoding}" Width="100" />
+      </StackPanel>
+      <TextBox Text="{Binding HexInput}" PlaceholderText="HEX 输入（支持 0x / 空白分隔）" />
+      <Button Content="HEX → 文本" Command="{Binding HexToAsciiCommand}" HorizontalAlignment="Stretch" />
+      <TextBox Text="{Binding AsciiOutput}" IsReadOnly="True" />
+      <TextBox Text="{Binding AsciiInput}" PlaceholderText="文本输入（默认 GBK，支持中文）" />
+      <Button Content="文本 → HEX" Command="{Binding AsciiToHexCommand}" HorizontalAlignment="Stretch" />
+      <TextBox Text="{Binding HexOutput}" IsReadOnly="True" />
+
+      <TextBlock Text="整数进制转换" FontSize="12" FontWeight="SemiBold" />
+      <TextBox Text="{Binding IntegerInput}" PlaceholderText="十进制整数" />
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <ComboBox ItemsSource="{Binding IntegerWidths}" SelectedItem="{Binding IntegerWidth}" Width="100" />
+        <ComboBox ItemsSource="{Binding Radixes}" SelectedItem="{Binding IntegerRadix}" Width="80" />
+        <CheckBox Content="有符号" IsChecked="{Binding IntegerSigned}" />
+      </StackPanel>
+      <Button Content="转换" Command="{Binding ConvertIntegerCommand}" HorizontalAlignment="Stretch" />
+      <TextBox Text="{Binding IntegerOutput}" IsReadOnly="True" />
+
+      <TextBlock Text="IEEE754 浮点" FontSize="12" FontWeight="SemiBold" />
+      <TextBox Text="{Binding FloatInput}" PlaceholderText="数值或 HEX 字节" />
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <CheckBox Content="double" IsChecked="{Binding FloatIsDouble}" />
+        <ComboBox ItemsSource="{Binding Endiannesses}" SelectedItem="{Binding FloatEndian}" Width="100" />
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <Button Content="浮点 → HEX" Command="{Binding FloatToHexCommand}" />
+        <Button Content="HEX → 浮点" Command="{Binding HexToFloatCommand}" />
+      </StackPanel>
+      <TextBox Text="{Binding FloatOutput}" IsReadOnly="True" />
+
+      <TextBlock Text="Base64" FontSize="12" FontWeight="SemiBold" />
+      <TextBox Text="{Binding Base64Input}" PlaceholderText="HEX 或 Base64 字符串" />
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <Button Content="编码" Command="{Binding EncodeBase64Command}" />
+        <Button Content="解码" Command="{Binding DecodeBase64Command}" />
+      </StackPanel>
+      <TextBox Text="{Binding Base64Output}" IsReadOnly="True" />
+
+      <TextBlock Text="编码转换" FontSize="12" FontWeight="SemiBold" />
+      <TextBox Text="{Binding EncodingInput}" PlaceholderText="文本" />
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <ComboBox ItemsSource="{Binding Encodings}" SelectedItem="{Binding FromEncoding}" Width="100" />
+        <ComboBox ItemsSource="{Binding Encodings}" SelectedItem="{Binding ToEncoding}" Width="100" />
+      </StackPanel>
+      <Button Content="转换" Command="{Binding ConvertTextEncodingCommand}" HorizontalAlignment="Stretch" />
+      <TextBox Text="{Binding EncodingOutput}" IsReadOnly="True" />
+
+      <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="12" Foreground="#E81123" />
+
+    </StackPanel>
+  </ScrollViewer>
+
+</UserControl>

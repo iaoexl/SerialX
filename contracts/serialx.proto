@@ -1,0 +1,239 @@
+syntax = "proto3";
+
+package serialx.v1;
+
+option csharp_namespace = "SerialX.Contracts.V1";
+
+// 契约版本。任何不兼容变更必须同时 bump 本字段与 contracts/VERSION。
+// 1.0.0 - 初始冻结版本
+message ContractVersion {
+  uint32 major = 1;
+  uint32 minor = 2;
+  uint32 patch = 3;
+}
+
+// 数据方向。数值与 .sxcap 记录头中的 dir 字段一致，不得改动。
+enum Direction {
+  DIRECTION_UNSPECIFIED = 0;
+  DIRECTION_RX = 1;
+  DIRECTION_TX = 2;
+  DIRECTION_EVENT = 3;
+}
+
+// 帧标志位。数值与 .sxcap 记录头中的 flags 字段一致，不得改动。
+enum FrameFlags {
+  FRAME_FLAGS_NONE = 0;
+  FRAME_FLAGS_TRUNCATED = 1;   // 超过 maxFrame 被截断
+  FRAME_FLAGS_CRC_ERROR = 2;   // 校验失败
+  FRAME_FLAGS_OUT_OF_ORDER = 4; // 时间戳乱序（回放文件损坏时可能）
+}
+
+// 一帧数据。
+message Frame {
+  uint64 ts_ns = 1;        // 单调时钟纳秒，基准见 CaptureHeader.epoch_utc_ns
+  uint32 session_id = 2;   // 会话序号，与 SessionInfo.id 一致
+  Direction direction = 3;
+  uint32 flags = 4;        // FrameFlags 位或
+  bytes payload = 5;
+}
+
+// ---- 传输配置 ----
+
+message SerialTransportConfig {
+  string port = 1;         // "COM3" / "/dev/ttyUSB0"
+  uint32 baud = 2;         // 110..4000000
+  uint32 data_bits = 3;    // 5..8，默认 8
+  Parity parity = 4;
+  StopBits stop_bits = 5;
+  FlowControl flow = 6;
+}
+
+enum Parity {
+  PARITY_NONE = 0;
+  PARITY_ODD = 1;
+  PARITY_EVEN = 2;
+  PARITY_MARK = 3;
+  PARITY_SPACE = 4;
+}
+
+enum StopBits {
+  STOP_BITS_ONE = 0;
+  STOP_BITS_ONE_POINT_FIVE = 1;
+  STOP_BITS_TWO = 2;
+}
+
+enum FlowControl {
+  FLOW_NONE = 0;
+  FLOW_XON_XOFF = 1;
+  FLOW_RTS_CTS = 2;
+  FLOW_DSR_DTR = 3;
+}
+
+message TcpClientConfig {
+  string host = 1;
+  uint32 port = 2;
+  string bind_interface = 3;  // 指定出口网卡名，空表示由系统选择
+  ReconnectPolicy reconnect = 4;
+}
+
+message TcpServerConfig {
+  string bind_address = 1;    // "0.0.0.0"
+  uint32 port = 2;
+  uint32 max_clients = 3;     // 默认 4
+}
+
+message UdpConfig {
+  string local_address = 1;
+  uint32 local_port = 2;
+  string remote_host = 3;
+  uint32 remote_port = 4;
+  bool broadcast = 5;
+}
+
+message MqttConfig {
+  string broker = 1;          // "mqtt://host:1883"
+  string client_id = 2;
+  string username = 3;
+  string password = 4;
+  string subscribe_topic = 5;
+  string publish_topic = 6;
+  uint32 qos = 7;             // 0..2
+  bool clean_session = 8;
+}
+
+message ReconnectPolicy {
+  uint32 max_attempts = 1;    // 0 表示无限
+  uint32 delay_ms = 2;        // 0 表示自动退避
+}
+
+message TransportConfig {
+  oneof kind {
+    SerialTransportConfig serial = 1;
+    TcpClientConfig tcp_client = 2;
+    TcpServerConfig tcp_server = 3;
+    UdpConfig udp = 4;
+    MqttConfig mqtt = 5;
+    bool virtual_loopback = 6;
+  }
+}
+
+// ---- 分帧配置 ----
+
+message IdleFramerConfig {
+  uint32 gap_ms = 1;          // 默认 20
+  uint32 max_frame = 2;       // 默认 4096
+}
+
+message DelimiterFramerConfig {
+  bytes delimiter = 1;
+  bool include_delimiter = 2;
+  uint32 max_frame = 3;
+}
+
+message FixedLengthFramerConfig {
+  uint32 length = 1;
+}
+
+message LengthFieldFramerConfig {
+  bytes header = 1;           // 帧头魔数，空表示无帧头
+  uint32 length_offset = 2;   // 长度字段相对帧首的偏移
+  uint32 length_size = 3;     // 1/2/4
+  bool little_endian = 4;
+  bool includes_header = 5;   // 长度值是否含帧头
+  uint32 max_frame = 6;
+}
+
+message FramerConfig {
+  oneof kind {
+    IdleFramerConfig idle = 1;
+    DelimiterFramerConfig delimiter = 2;
+    FixedLengthFramerConfig fixed_length = 3;
+    LengthFieldFramerConfig length_field = 4;
+  }
+}
+
+// ---- 会话 ----
+
+message SessionConfig {
+  uint32 id = 1;
+  string name = 2;
+  TransportConfig transport = 3;
+  FramerConfig framer = 4;
+  CodecConfig codec = 5;
+  CaptureConfig capture = 6;
+}
+
+message CodecConfig {
+  DisplayMode display = 1;
+  bool show_timestamp = 2;
+  bool parse_escapes = 3;
+}
+
+enum DisplayMode {
+  DISPLAY_HEX = 0;
+  DISPLAY_ASCII = 1;
+  DISPLAY_MIXED = 2;
+}
+
+message CaptureConfig {
+  bool enabled = 1;
+  string directory = 2;
+  uint32 ring_mb = 3;          // 0 表示不滚动
+}
+
+message SessionInfo {
+  uint32 id = 1;
+  string name = 2;
+  SessionState state = 3;
+  string description = 4;      // 如 "COM3 115200 8N1"
+  string last_error = 5;
+}
+
+enum SessionState {
+  SESSION_STATE_CLOSED = 0;
+  SESSION_STATE_OPENING = 1;
+  SESSION_STATE_OPEN = 2;
+  SESSION_STATE_RECONNECTING = 3;
+  SESSION_STATE_FAILED = 4;
+}
+
+// ---- 抓包 ----
+
+message CaptureHeader {
+  string magic = 1;            // "SXCP"
+  uint32 format_version = 2;   // 1
+  uint64 epoch_utc_ns = 3;     // 录制起点 UTC，用于把 ts_ns 换算成墙钟时间
+  repeated SessionInfo sessions = 4;
+}
+
+// ---- 自动化 ----
+
+message SendRequest {
+  uint32 session_id = 1;
+  bytes payload = 2;
+}
+
+message ExpectRequest {
+  uint32 session_id = 1;
+  uint32 timeout_ms = 2;
+  bytes prefix = 3;
+}
+
+message ScriptResult {
+  bool ok = 1;
+  string message = 2;
+  repeated Frame frames = 3;
+}
+
+// ---- 引擎服务 ----
+// 运行时走 stdio JSON-RPC 2.0，方法名与本 service 的 rpc 名一致。
+// proto 仅用于定义类型与生成各语言 DTO，不启用 gRPC 传输。
+
+service Engine {
+  rpc Hello(ContractVersion) returns (SessionInfo);
+  rpc OpenSession(SessionConfig) returns (SessionInfo);
+  rpc CloseSession(SessionInfo) returns (SessionInfo);
+  rpc Send(SendRequest) returns (ScriptResult);
+  rpc Expect(ExpectRequest) returns (ScriptResult);
+  rpc StreamFrames(SessionInfo) returns (stream Frame);
+}

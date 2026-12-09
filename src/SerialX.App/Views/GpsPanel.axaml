@@ -1,0 +1,111 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SerialX.App.ViewModels"
+             x:Class="SerialX.App.Views.GpsPanel"
+             x:DataType="vm:GpsViewModel">
+
+  <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="8" RowSpacing="8">
+    <WrapPanel Grid.Row="0" ItemSpacing="8" LineSpacing="8" VerticalAlignment="Center">
+      <TextBlock Text="数据源" VerticalAlignment="Center" />
+      <ComboBox ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedSource}" Width="110" />
+      <TextBlock Text="句子类型" VerticalAlignment="Center" />
+      <ComboBox ItemsSource="{Binding SentenceTypes}" SelectedItem="{Binding SelectedType}" Width="80" />
+      <TextBlock Text="{Binding StatusMessage}" FontSize="12" Foreground="#888" VerticalAlignment="Center" />
+    </WrapPanel>
+
+    <Border Grid.Row="1" CornerRadius="6" BorderThickness="1" BorderBrush="#33808080" ClipToBounds="True">
+      <Grid RowDefinitions="Auto,220">
+        <Border Grid.Row="0" Padding="8,4" Background="#1A808080">
+          <TextBlock Text="地图定位（离线世界地图）" FontWeight="SemiBold" />
+        </Border>
+        <Viewbox Grid.Row="1" Height="220" Stretch="Fill">
+          <Canvas Width="720" Height="220" Background="#EAF3FA">
+            <Polygon Points="24,31 80,24 120,31 160,37 200,49 240,55 250,73 200,79 170,92 140,79 110,73 80,61 24,43"
+                     Fill="#CFE8C8" Stroke="#7FA77A" StrokeThickness="1" />
+            <Polygon Points="200,98 240,104 270,122 290,141 250,177 220,171 210,147 200,122"
+                     Fill="#CFE8C8" Stroke="#7FA77A" StrokeThickness="1" />
+            <Polygon Points="340,37 380,24 440,31 480,43 440,61 400,67 360,61 340,55"
+                     Fill="#CFE8C8" Stroke="#7FA77A" StrokeThickness="1" />
+            <Polygon Points="440,24 560,18 680,31 720,37 680,61 640,73 600,86 560,98 520,86 480,73 440,61"
+                     Fill="#CFE8C8" Stroke="#7FA77A" StrokeThickness="1" />
+            <Polygon Points="330,67 380,67 430,73 460,98 440,134 400,153 360,153 330,122"
+                     Fill="#CFE8C8" Stroke="#7FA77A" StrokeThickness="1" />
+            <Polygon Points="580,122 660,128 670,153 620,159 590,147"
+                     Fill="#CFE8C8" Stroke="#7FA77A" StrokeThickness="1" />
+            <Polygon Points="240,12 320,12 320,37 260,37"
+                     Fill="#CFE8C8" Stroke="#7FA77A" StrokeThickness="1" />
+            <Line StartPoint="180,0" EndPoint="180,220" Stroke="#FFFFFF" StrokeThickness="2" />
+            <Line StartPoint="360,0" EndPoint="360,220" Stroke="#FFFFFF" StrokeThickness="3" />
+            <Line StartPoint="540,0" EndPoint="540,220" Stroke="#FFFFFF" StrokeThickness="2" />
+            <Line StartPoint="0,55" EndPoint="720,55" Stroke="#FFFFFF" StrokeThickness="2" />
+            <Line StartPoint="0,110" EndPoint="720,110" Stroke="#D8C7E8" StrokeThickness="3" />
+            <Line StartPoint="0,165" EndPoint="720,165" Stroke="#FFFFFF" StrokeThickness="2" />
+            <TextBlock Canvas.Left="18" Canvas.Top="104" Text="0°" Foreground="#555" FontSize="11" />
+            <TextBlock Canvas.Left="18" Canvas.Top="184" Text="90°S" Foreground="#555" FontSize="11" />
+            <TextBlock Canvas.Left="168" Canvas.Top="198" Text="90°W" Foreground="#555" FontSize="11" />
+            <TextBlock Canvas.Left="348" Canvas.Top="198" Text="0°" Foreground="#555" FontSize="11" />
+            <TextBlock Canvas.Left="528" Canvas.Top="198" Text="90°E" Foreground="#555" FontSize="11" />
+            <TextBlock Canvas.Left="650" Canvas.Top="198" Text="180°" Foreground="#555" FontSize="11" />
+            <Ellipse Canvas.Left="{Binding MapLeft}" Canvas.Top="{Binding MapTop}"
+                     ZIndex="2" Width="12" Height="12" Fill="#E81123"
+                     Stroke="White" StrokeThickness="2" />
+            <Border Canvas.Left="8" Canvas.Top="8" Padding="8,5" CornerRadius="4"
+                    ZIndex="3" Background="#E6FFFFFF" BorderThickness="1" BorderBrush="#55808080">
+              <TextBlock Text="{Binding MapLocationText}" FontFamily="Consolas,Monaco,monospace"
+                         FontSize="12" TextWrapping="Wrap" />
+            </Border>
+            <Border Canvas.Left="470" Canvas.Top="8" Padding="6,3" CornerRadius="4"
+                    ZIndex="3" Background="#E6FFFFFF" BorderThickness="1" BorderBrush="#55808080">
+              <TextBlock Text="{Binding MapCoordinateHeader}" FontFamily="Consolas,Monaco,monospace"
+                         FontSize="11" />
+            </Border>
+            <Button Canvas.Left="620" Canvas.Top="8" Width="80" Content="刷新"
+                    ZIndex="3" Command="{Binding RefreshCommand}" />
+          </Canvas>
+        </Viewbox>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="2" RowDefinitions="*,*" RowSpacing="8">
+      <Border Grid.Row="0" CornerRadius="6" BorderThickness="1" BorderBrush="#33808080" ClipToBounds="True">
+        <Grid RowDefinitions="Auto,*">
+          <Border Grid.Row="0" Padding="8,4" Background="#1A808080">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0" Text="解析日志" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Content="清空" FontSize="10" Padding="4,0"
+                      Command="{Binding ClearLogCommand}" />
+            </Grid>
+          </Border>
+          <TextBox Grid.Row="1" Text="{Binding ParseLogText}" IsReadOnly="True"
+                   AcceptsReturn="True" TextWrapping="Wrap"
+                   FontFamily="Consolas,Monaco,monospace" FontSize="11"
+                   BorderThickness="0" />
+        </Grid>
+      </Border>
+      <Border Grid.Row="1" CornerRadius="6" BorderThickness="1" BorderBrush="#33808080" ClipToBounds="True">
+        <Grid RowDefinitions="Auto,*">
+          <Border Grid.Row="0" Padding="8,4" Background="#1A808080">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0" Text="定位信息" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Content="清空" FontSize="10" Padding="4,0"
+                      Command="{Binding ClearInfoCommand}" />
+            </Grid>
+          </Border>
+          <TextBox Grid.Row="1" Text="{Binding FixHistoryText}" IsReadOnly="True"
+                   AcceptsReturn="True" TextWrapping="Wrap"
+                   FontFamily="Consolas,Monaco,monospace" FontSize="11"
+                   BorderThickness="0" />
+        </Grid>
+      </Border>
+    </Grid>
+
+    <DockPanel Grid.Row="3" LastChildFill="True">
+      <Button Content="✓ 解析" Command="{Binding ParseLineCommand}"
+              Width="72" Margin="4,0,0,0" DockPanel.Dock="Right"
+              Background="#4CAF50" Foreground="White" />
+      <TextBox Text="{Binding ManualLine}" PlaceholderText="输入 NMEA 格式 GPS 字符串..."
+               FontFamily="Consolas,Monaco,monospace" />
+    </DockPanel>
+  </Grid>
+
+</UserControl>

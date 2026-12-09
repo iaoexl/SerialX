@@ -1,0 +1,50 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:SerialX.App.ViewModels"
+        xmlns:views="using:SerialX.App.Views"
+        x:Class="SerialX.App.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{Binding Title}"
+        Icon="/Assets/SerialX-Logo.ico"
+        Width="1920" Height="1080"
+        MinWidth="1100" MinHeight="620"
+        WindowStartupLocation="CenterScreen">
+
+  <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="10" RowSpacing="6">
+
+    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+      <TextBlock Text="{Binding Headline}" FontSize="14" FontWeight="SemiBold" />
+      <TextBlock Text="{Binding Subline}" FontSize="12" Opacity="0.65" VerticalAlignment="Center" />
+    </StackPanel>
+
+    <views:SessionTabBar Grid.Row="1" DataContext="{Binding Tabs}" Height="42" />
+
+    <Grid Grid.Row="2" ColumnDefinitions="280,*,6,600" ColumnSpacing="8">
+
+      <Border Grid.Column="0" CornerRadius="6" BorderThickness="1" BorderBrush="#33808080" ClipToBounds="True">
+        <views:SessionConfigPanel DataContext="{Binding Config}" />
+      </Border>
+
+      <Grid Grid.Column="1" RowDefinitions="*,Auto">
+        <views:TimelineView DataContext="{Binding Timeline}" />
+        <Border Grid.Row="1" CornerRadius="6" BorderThickness="1" BorderBrush="#33808080" Margin="0,6,0,0">
+          <views:SendPanel DataContext="{Binding SendPanel}" />
+        </Border>
+      </Grid>
+
+      <GridSplitter Grid.Column="2" Width="6" HorizontalAlignment="Center" VerticalAlignment="Stretch"
+                    Background="#33808080" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" />
+
+      <Border Grid.Column="3" CornerRadius="6" BorderThickness="1" BorderBrush="#33808080" ClipToBounds="True">
+        <views:ToolboxView DataContext="{Binding Toolbox}" />
+      </Border>
+
+    </Grid>
+
+    <Border Grid.Row="3" Padding="8,5" CornerRadius="6" BorderThickness="1" BorderBrush="#33808080">
+      <TextBlock Text="{Binding StatusText}" FontSize="12" />
+    </Border>
+
+  </Grid>
+
+</Window>

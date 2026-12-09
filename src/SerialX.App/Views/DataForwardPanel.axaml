@@ -1,0 +1,25 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SerialX.App.ViewModels"
+             x:Class="SerialX.App.Views.DataForwardPanel"
+             x:DataType="vm:DataForwardViewModel">
+
+  <StackPanel Spacing="10" Margin="8">
+
+    <TextBlock Text="源会话" FontSize="12" />
+    <ComboBox ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedSource}" HorizontalAlignment="Stretch" />
+    <TextBlock Text="目标会话" FontSize="12" />
+    <ComboBox ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedTarget}" HorizontalAlignment="Stretch" />
+
+    <StackPanel Orientation="Horizontal" Spacing="6">
+      <Button Content="启动" Command="{Binding StartCommand}" />
+      <Button Content="停止" Command="{Binding StopCommand}" />
+    </StackPanel>
+
+    <TextBlock FontSize="12" Text="{Binding ForwardedCount, StringFormat='正向字节 {0}'}" />
+    <TextBlock FontSize="12" Text="{Binding ReverseCount, StringFormat='反向字节 {0}'}" />
+    <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="12" Foreground="#888" />
+
+  </StackPanel>
+
+</UserControl>

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>SerialX.Cli</RootNamespace>
+    <AssemblyName>serialx</AssemblyName>
+    <!-- 无头入口。所有核心功能必须能通过它验证，不依赖 Avalonia。 -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SerialX.Core\SerialX.Core.csproj" />
+    <ProjectReference Include="..\SerialX.Automation\SerialX.Automation.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SerialX.Integration.Tests" />
+  </ItemGroup>
+
+</Project>

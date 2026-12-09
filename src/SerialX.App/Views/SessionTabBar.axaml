@@ -1,0 +1,35 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SerialX.App.ViewModels"
+             x:Class="SerialX.App.Views.SessionTabBar"
+             x:DataType="vm:SessionTabBarViewModel">
+
+  <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+    <ItemsControl ItemsSource="{Binding Tabs}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <StackPanel Orientation="Horizontal" Spacing="4" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate DataType="vm:SessionTabViewModel">
+          <Border Padding="10,6" CornerRadius="6,6,0,0" BorderThickness="1" BorderBrush="#33808080"
+                  Background="{Binding TabBackground}" PointerPressed="OnTabPointerPressed"
+                  ToolTip.Tip="{Binding StatusText}">
+            <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" VerticalAlignment="Center">
+              <TextBlock Grid.Column="0" Text="{Binding KindIcon}" FontWeight="Bold" />
+              <TextBlock Grid.Column="1" Text="{Binding DisplayText}" MinWidth="80" />
+              <Ellipse Grid.Column="2" Width="8" Height="8" Fill="{Binding StateColor}" />
+              <TextBlock Grid.Column="3" FontSize="12" Foreground="#888"
+                         Text="{Binding RxCount, StringFormat='RX {0}'}" />
+              <Button Grid.Column="4" Content="×" Padding="4,0" FontSize="14"
+                      Command="{Binding $parent[ItemsControl].((vm:SessionTabBarViewModel)DataContext).CloseCommand}"
+                      CommandParameter="{Binding}" />
+            </Grid>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </ScrollViewer>
+
+</UserControl>

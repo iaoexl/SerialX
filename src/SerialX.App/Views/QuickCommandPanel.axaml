@@ -1,0 +1,33 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SerialX.App.ViewModels"
+             xmlns:models="using:SerialX.App.Models"
+             x:Class="SerialX.App.Views.QuickCommandPanel"
+             x:DataType="vm:QuickCommandViewModel">
+
+  <Grid RowDefinitions="Auto,*" Margin="8" RowSpacing="8">
+    <WrapPanel Grid.Row="0" Orientation="Horizontal" ItemSpacing="6" LineSpacing="6">
+      <TextBlock Text="名称" VerticalAlignment="Center" />
+      <TextBox Text="{Binding Name}" Width="100" />
+      <TextBlock Text="HEX" VerticalAlignment="Center" />
+      <TextBox Text="{Binding PayloadHex}" Width="160" />
+      <TextBlock Text="目标" VerticalAlignment="Center" />
+      <ComboBox ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedTarget}" Width="90" />
+      <Button Content="添加" Command="{Binding AddCommand}" />
+      <Button Content="更新" Command="{Binding UpdateCommand}" />
+      <Button Content="删除" Command="{Binding RemoveCommand}" />
+      <Button Content="发送" Command="{Binding SendCommand}" />
+      <TextBlock Text="{Binding StatusMessage}" VerticalAlignment="Center" FontSize="12" Foreground="#888" />
+    </WrapPanel>
+
+    <ListBox Grid.Row="1" x:Name="CommandList" ItemsSource="{Binding Commands}"
+             SelectedItem="{Binding SelectedCommand}">
+      <ListBox.ItemTemplate>
+        <DataTemplate DataType="models:QuickCommandModel">
+          <TextBlock Text="{Binding Name}" />
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </Grid>
+
+</UserControl>

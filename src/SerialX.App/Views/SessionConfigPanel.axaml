@@ -1,0 +1,150 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SerialX.App.ViewModels"
+             x:Class="SerialX.App.Views.SessionConfigPanel"
+             x:DataType="vm:SessionConfigViewModel">
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Spacing="10" Margin="8">
+
+      <TextBlock Text="会话配置" FontSize="12" FontWeight="SemiBold" />
+
+      <TextBlock Text="名称" FontSize="12" />
+      <TextBox Text="{Binding Name}" />
+
+      <TextBlock Text="连接类型" FontSize="12" />
+      <ComboBox ItemsSource="{Binding ConnectionKinds}" SelectedItem="{Binding Kind}" HorizontalAlignment="Stretch" />
+
+      <StackPanel Spacing="6" IsVisible="{Binding IsSerial}">
+        <TextBlock Text="端口" FontSize="12" />
+        <TextBox Text="{Binding Port}" />
+        <TextBlock Text="波特率" FontSize="12" />
+        <ComboBox ItemsSource="{Binding BaudRates}" Text="{Binding BaudRateText}" IsEditable="True" HorizontalAlignment="Stretch" />
+        <TextBlock Text="数据位" FontSize="12" />
+        <NumericUpDown Value="{Binding DataBits}" Minimum="5" Maximum="8" />
+        <TextBlock Text="校验位" FontSize="12" />
+        <ComboBox ItemsSource="{Binding Parities}" SelectedItem="{Binding Parity}" HorizontalAlignment="Stretch" />
+        <TextBlock Text="停止位" FontSize="12" />
+        <ComboBox ItemsSource="{Binding StopBitsValues}" SelectedItem="{Binding StopBits}" HorizontalAlignment="Stretch" />
+        <TextBlock Text="流控" FontSize="12" />
+        <ComboBox ItemsSource="{Binding Handshakes}" SelectedItem="{Binding Handshake}" HorizontalAlignment="Stretch" />
+      </StackPanel>
+
+      <StackPanel Spacing="6" IsVisible="{Binding ShowRemoteHost}">
+        <TextBlock Text="{Binding RemoteHostLabel}" FontSize="12" />
+        <TextBox Text="{Binding Host}" />
+      </StackPanel>
+
+      <StackPanel Spacing="6" IsVisible="{Binding ShowLocalBindAddress}">
+        <TextBlock Text="{Binding LocalAddressLabel}" FontSize="12" />
+        <TextBox Text="{Binding BindAddress}" />
+      </StackPanel>
+
+      <StackPanel Spacing="6" IsVisible="{Binding IsNetwork}">
+        <TextBlock Text="{Binding PortLabel}" FontSize="12" />
+        <NumericUpDown Value="{Binding PortNumber}" Minimum="0" Maximum="65535" />
+      </StackPanel>
+
+      <StackPanel Spacing="6" IsVisible="{Binding IsTcpClient}">
+        <TextBlock Text="绑定本地主机地址" FontSize="12" FontWeight="SemiBold" />
+        <CheckBox Content="自动选择本地主机地址（推荐）" IsChecked="{Binding BindInterfaceAuto}" />
+        <TextBlock Text="指定本地主机地址（网卡名或 IP）" FontSize="12" />
+        <TextBox Text="{Binding BindInterface}" />
+        <TextBlock Text="分包接收选项" FontSize="12" FontWeight="SemiBold" />
+        <TextBlock Text="最大包长（字节）" FontSize="12" />
+        <NumericUpDown Value="{Binding MaxFrame}" Minimum="1" Maximum="16384" />
+        <TextBlock Text="分包时间（毫秒）" FontSize="12" />
+        <NumericUpDown Value="{Binding GapMs}" Minimum="1" Maximum="60000" />
+        <TextBlock Text="断开重连设置" FontSize="12" FontWeight="SemiBold" />
+        <CheckBox Content="启用自动重连" IsChecked="{Binding ReconnectEnabled}" />
+        <TextBlock Text="最大重连次数（0 无限）" FontSize="12" />
+        <NumericUpDown Value="{Binding ReconnectMaxAttempts}" Minimum="0" Maximum="100000" />
+        <TextBlock Text="重连等待时间 ms" FontSize="12" />
+        <NumericUpDown Value="{Binding ReconnectDelayMs}" Minimum="0" Maximum="600000" />
+        <TextBlock Text="连接超时 ms" FontSize="12" />
+        <NumericUpDown Value="{Binding ConnectTimeoutMs}" Minimum="1" Maximum="600000" />
+        <CheckBox Content="连接时不再提示" IsChecked="{Binding SuppressConnectPrompt}" />
+      </StackPanel>
+
+      <StackPanel Spacing="6" IsVisible="{Binding IsTcpServer}">
+        <TextBlock Text="最大客户端数" FontSize="12" />
+        <NumericUpDown Value="{Binding MaxClients}" Minimum="1" Maximum="64" />
+        <TextBlock Text="清理超时客户端" FontSize="12" FontWeight="SemiBold" />
+        <TextBlock Text="心跳超时（分钟，0 禁用）" FontSize="12" />
+        <NumericUpDown Value="{Binding HeartbeatTimeoutMinutes}" Minimum="0" Maximum="10080" />
+        <TextBlock Text="分包接收选项" FontSize="12" FontWeight="SemiBold" />
+        <TextBlock Text="最大包长（字节）" FontSize="12" />
+        <NumericUpDown Value="{Binding MaxFrame}" Minimum="1" Maximum="16384" />
+        <TextBlock Text="分包时间（毫秒）" FontSize="12" />
+        <NumericUpDown Value="{Binding GapMs}" Minimum="1" Maximum="60000" />
+        <CheckBox Content="连接时不再提示" IsChecked="{Binding SuppressConnectPrompt}" />
+      </StackPanel>
+
+      <StackPanel Spacing="6" IsVisible="{Binding IsUdp}">
+        <TextBlock Text="远端端口" FontSize="12" />
+        <NumericUpDown Value="{Binding RemotePort}" Minimum="0" Maximum="65535" />
+        <CheckBox Content="启用广播" IsChecked="{Binding EnableBroadcast}" />
+      </StackPanel>
+
+      <StackPanel Spacing="6" IsVisible="{Binding IsMqtt}">
+        <TextBlock Text="发布主题" FontSize="12" />
+        <TextBox Text="{Binding MqttPublishTopic}" />
+        <TextBlock Text="订阅主题" FontSize="12" />
+        <TextBox Text="{Binding MqttSubscribeTopic}" />
+        <TextBlock Text="ClientId（留空自动生成）" FontSize="12" />
+        <TextBox Text="{Binding MqttClientId}" />
+        <TextBlock Text="用户名" FontSize="12" />
+        <TextBox Text="{Binding MqttUserName}" />
+        <TextBlock Text="密码" FontSize="12" />
+        <TextBox Text="{Binding MqttPassword}" PasswordChar="*" />
+        <TextBlock Text="QoS" FontSize="12" />
+        <ComboBox ItemsSource="{Binding MqttQosValues}" SelectedItem="{Binding MqttQos}" HorizontalAlignment="Stretch" />
+        <TextBlock Text="断开重连设置" FontSize="12" FontWeight="SemiBold" />
+        <CheckBox Content="启用自动重连" IsChecked="{Binding ReconnectEnabled}" />
+        <TextBlock Text="最大重连次数（0 无限）" FontSize="12" />
+        <NumericUpDown Value="{Binding ReconnectMaxAttempts}" Minimum="0" Maximum="100000" />
+        <TextBlock Text="重连等待时间 ms" FontSize="12" />
+        <NumericUpDown Value="{Binding ReconnectDelayMs}" Minimum="0" Maximum="600000" />
+        <CheckBox Content="连接时不再提示" IsChecked="{Binding SuppressConnectPrompt}" />
+      </StackPanel>
+
+      <TextBlock Text="分帧方式" FontSize="12" />
+      <ComboBox ItemsSource="{Binding FramerKinds}" SelectedItem="{Binding FramerKind}" HorizontalAlignment="Stretch" />
+
+      <StackPanel Spacing="6" IsVisible="{Binding IsIdleFramer}">
+        <TextBlock Text="空闲间隔 ms" FontSize="12" />
+        <NumericUpDown Value="{Binding GapMs}" Minimum="1" Maximum="60000" />
+      </StackPanel>
+
+      <StackPanel Spacing="6" IsVisible="{Binding IsFixedFramer}">
+        <TextBlock Text="帧长" FontSize="12" />
+        <NumericUpDown Value="{Binding FrameLength}" Minimum="1" Maximum="65535" />
+      </StackPanel>
+
+      <StackPanel Spacing="6" IsVisible="{Binding IsDelimiterFramer}">
+        <TextBlock Text="分隔符 HEX" FontSize="12" />
+        <TextBox Text="{Binding DelimiterHex}" />
+      </StackPanel>
+
+      <StackPanel Spacing="6" IsVisible="{Binding IsLengthFieldFramer}">
+        <TextBlock Text="帧头 HEX" FontSize="12" />
+        <TextBox Text="{Binding LengthHeaderHex}" />
+        <TextBlock Text="长度字段偏移" FontSize="12" />
+        <NumericUpDown Value="{Binding LengthOffset}" Minimum="0" Maximum="64" />
+        <TextBlock Text="长度字段字节数" FontSize="12" />
+        <NumericUpDown Value="{Binding LengthSize}" Minimum="1" Maximum="4" />
+        <CheckBox Content="大端字节序" IsChecked="{Binding LengthBigEndian}" />
+        <CheckBox Content="长度包含帧头" IsChecked="{Binding LengthIncludesHeader}" />
+      </StackPanel>
+
+      <TextBlock Text="读超时 ms" FontSize="12" />
+      <NumericUpDown Value="{Binding ReadTimeoutMs}" Minimum="1" Maximum="60000" />
+
+      <Button Content="打开会话" Command="{Binding OpenSessionCommand}" HorizontalAlignment="Stretch" />
+      <Button Content="关闭当前会话" Command="{Binding CloseSessionCommand}" HorizontalAlignment="Stretch" />
+      <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="12" Foreground="#888" />
+
+    </StackPanel>
+  </ScrollViewer>
+
+</UserControl>

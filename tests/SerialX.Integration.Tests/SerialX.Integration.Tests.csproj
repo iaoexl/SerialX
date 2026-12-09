@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>SerialX.Integration.Tests</RootNamespace>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SerialX.Core\SerialX.Core.csproj" />
+    <ProjectReference Include="..\..\src\SerialX.Automation\SerialX.Automation.csproj" />
+    <ProjectReference Include="..\..\src\SerialX.Cli\SerialX.Cli.csproj" />
+  </ItemGroup>
+
+</Project>

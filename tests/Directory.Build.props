@@ -1,0 +1,13 @@
+<Project>
+
+  <!-- 必须先导入上级 Directory.Build.props：MSBuild 只取最近的一个，不会自动合并。 -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <PropertyGroup>
+    <!-- 测试方法名采用 Method_Scenario_Expectation 约定，与 CA1707 的"禁止下划线"直接冲突。
+         这是唯一对测试项目放宽的规则，业务代码仍严格遵守。 -->
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+</Project>

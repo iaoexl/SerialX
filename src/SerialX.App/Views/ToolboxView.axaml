@@ -1,0 +1,104 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SerialX.App.ViewModels"
+             xmlns:views="using:SerialX.App.Views"
+             x:Class="SerialX.App.Views.ToolboxView"
+             x:DataType="vm:ToolboxViewModel">
+
+  <UserControl.Styles>
+    <Style Selector="TabControl">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="FontSize" Value="11" />
+    </Style>
+    <Style Selector="TabItem">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Padding" Value="4,2" />
+      <Setter Property="MinHeight" Value="22" />
+    </Style>
+  </UserControl.Styles>
+
+  <TabControl SelectedIndex="{Binding SelectedIndex}" TabStripPlacement="Top">
+
+    <TabItem Header="数据转换">
+      <views:DataConverterPanel DataContext="{Binding $parent[UserControl].((vm:ToolboxViewModel)DataContext).DataConverter}" />
+    </TabItem>
+
+    <TabItem Header="CRC">
+      <views:CrcPanel DataContext="{Binding $parent[UserControl].((vm:ToolboxViewModel)DataContext).Crc}" />
+    </TabItem>
+
+    <TabItem Header="校验计算">
+      <views:ChecksumPanel DataContext="{Binding $parent[UserControl].((vm:ToolboxViewModel)DataContext).Checksum}" />
+    </TabItem>
+
+    <TabItem Header="帧统计">
+      <views:FrameStatsPanel DataContext="{Binding $parent[UserControl].((vm:ToolboxViewModel)DataContext).FrameStats}" />
+    </TabItem>
+
+    <TabItem Header="波形">
+      <views:WaveformPanel DataContext="{Binding $parent[UserControl].((vm:ToolboxViewModel)DataContext).Waveform}" />
+    </TabItem>
+
+    <TabItem Header="数据透传">
+      <views:DataForwardPanel DataContext="{Binding $parent[UserControl].((vm:ToolboxViewModel)DataContext).DataForward}" />
+    </TabItem>
+
+    <TabItem Header="GSM 测试">
+      <views:GsmTestPanel DataContext="{Binding $parent[UserControl].((vm:ToolboxViewModel)DataContext).Gsm}" />
+    </TabItem>
+
+    <TabItem Header="抓包回放">
+      <views:ReplayPanel DataContext="{Binding $parent[UserControl].((vm:ToolboxViewModel)DataContext).Replay}" />
+    </TabItem>
+
+    <TabItem Header="脚本">
+      <views:ScriptPanel DataContext="{Binding $parent[UserControl].((vm:ToolboxViewModel)DataContext).Script}" />
+    </TabItem>
+
+    <TabItem Header="协议校验">
+      <views:ValidatePanel DataContext="{Binding $parent[UserControl].((vm:ToolboxViewModel)DataContext).Validate}" />
+    </TabItem>
+
+    <TabItem Header="ModBus 指令">
+      <views:ModbusPanel DataContext="{Binding $parent[UserControl].((vm:ToolboxViewModel)DataContext).Modbus}" />
+    </TabItem>
+
+    <TabItem Header="规则引擎">
+      <views:RulesPanel DataContext="{Binding $parent[UserControl].((vm:ToolboxViewModel)DataContext).Rules}" />
+    </TabItem>
+
+    <TabItem Header="快捷指令">
+      <views:QuickCommandPanel DataContext="{Binding $parent[UserControl].((vm:ToolboxViewModel)DataContext).QuickCommands}" />
+    </TabItem>
+
+    <TabItem Header="ASCII 码表">
+      <views:AsciiTablePanel DataContext="{Binding $parent[UserControl].((vm:ToolboxViewModel)DataContext).AsciiTable}" />
+    </TabItem>
+
+    <TabItem Header="批量发送">
+      <views:BatchSendPanel DataContext="{Binding $parent[UserControl].((vm:ToolboxViewModel)DataContext).BatchSend}" />
+    </TabItem>
+
+    <TabItem Header="历史发送">
+      <views:SendHistoryPanel DataContext="{Binding $parent[UserControl].((vm:ToolboxViewModel)DataContext).SendHistory}" />
+    </TabItem>
+
+    <TabItem Header="HEX/BIN 转换">
+      <views:HexBinPanel DataContext="{Binding $parent[UserControl].((vm:ToolboxViewModel)DataContext).HexBin}" />
+    </TabItem>
+
+    <TabItem Header="JT808 终端">
+      <views:Jt808Panel DataContext="{Binding $parent[UserControl].((vm:ToolboxViewModel)DataContext).Jt808}" />
+    </TabItem>
+
+    <TabItem Header="GPS调试">
+      <views:GpsPanel DataContext="{Binding $parent[UserControl].((vm:ToolboxViewModel)DataContext).Gps}" />
+    </TabItem>
+
+    <TabItem Header="ISP 烧写">
+      <views:IspPanel DataContext="{Binding $parent[UserControl].((vm:ToolboxViewModel)DataContext).Isp}" />
+    </TabItem>
+
+  </TabControl>
+
+</UserControl>

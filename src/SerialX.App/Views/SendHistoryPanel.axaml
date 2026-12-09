@@ -1,0 +1,30 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SerialX.App.ViewModels"
+             xmlns:models="using:SerialX.App.ViewModels"
+             x:Class="SerialX.App.Views.SendHistoryPanel"
+             x:DataType="vm:SendHistoryViewModel">
+
+  <Grid RowDefinitions="Auto,*" Margin="8" RowSpacing="8">
+    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+      <TextBlock Text="会话过滤" VerticalAlignment="Center" />
+      <ComboBox ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedFilter}" Width="90" />
+      <Button Content="清空历史" Command="{Binding ClearCommand}" />
+      <TextBlock Text="{Binding StatusMessage}" FontSize="12" Foreground="#888" VerticalAlignment="Center" />
+    </StackPanel>
+
+    <ListBox Grid.Row="1" ItemsSource="{Binding Entries}">
+      <ListBox.ItemTemplate>
+        <DataTemplate DataType="models:SendHistoryEntryViewModel">
+          <Grid ColumnDefinitions="90,50,*" RowDefinitions="Auto,Auto">
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding TimeText}" />
+            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SessionId}" />
+            <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding Hex}" FontFamily="Consolas,Monaco,monospace" />
+            <Button Grid.Row="1" Grid.Column="2" Content="重发" Click="OnResend" Tag="{Binding .}" />
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </Grid>
+
+</UserControl>

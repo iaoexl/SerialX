@@ -1,0 +1,36 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SerialX.App.ViewModels"
+             x:Class="SerialX.App.Views.SendPanel"
+             x:DataType="vm:SendPanelViewModel">
+
+  <Grid RowDefinitions="Auto,Auto,*" RowSpacing="6" Margin="8">
+    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+      <CheckBox Content="HEX" IsChecked="{Binding IsHex}" />
+      <CheckBox Content="发送后清空" IsChecked="{Binding ClearAfterSend}" />
+      <CheckBox Content="附加位" IsChecked="{Binding AppendEnabled}" />
+      <TextBox Text="{Binding AppendHex}" Width="60" IsEnabled="{Binding AppendEnabled}" ToolTip.Tip="附加字节 HEX，例如 0D" />
+      <TextBlock Text="目标会话" VerticalAlignment="Center" FontSize="12" />
+      <ComboBox ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedTarget}" MinWidth="100" />
+      <TextBlock Text="周期 ms" VerticalAlignment="Center" FontSize="12" />
+      <NumericUpDown Value="{Binding LoopPeriodMs}" Minimum="10" Maximum="600000" Width="100" />
+      <Button Content="发送" Command="{Binding SendOnceCommand}" />
+      <Button Content="循环 / 停止" Command="{Binding ToggleLoopCommand}" />
+      <TextBlock Text="{Binding StatusMessage}" FontSize="12" Foreground="#888" VerticalAlignment="Center" />
+    </StackPanel>
+
+    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+      <TextBlock Text="文件数据源" VerticalAlignment="Center" FontSize="12" />
+      <TextBlock Text="{Binding FileSourcePath}" VerticalAlignment="Center" FontSize="12" MaxWidth="240" TextTrimming="CharacterEllipsis" />
+      <TextBlock Text="{Binding FileSentBytes, StringFormat='已发送 {0}'}" VerticalAlignment="Center" FontSize="12" IsVisible="{Binding IsSendingFile}" />
+      <Button Content="载入文件" Click="OnLoadFile" />
+      <Button Content="发送文件" Click="OnSendFile" IsEnabled="{Binding IsFileLoaded}" IsVisible="{Binding !IsSendingFile}" />
+      <Button Content="停止文件发送" Command="{Binding StopFileSendCommand}" IsVisible="{Binding IsSendingFile}" />
+      <Button Content="清除输入" Command="{Binding ClearInputCommand}" />
+    </StackPanel>
+
+    <TextBox Grid.Row="2" Text="{Binding Input}" AcceptsReturn="True" IsReadOnly="{Binding IsFileLoaded}"
+             FontFamily="Consolas,Monaco,monospace" />
+  </Grid>
+
+</UserControl>

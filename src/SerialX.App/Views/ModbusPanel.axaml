@@ -1,0 +1,56 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SerialX.App.ViewModels"
+             x:Class="SerialX.App.Views.ModbusPanel"
+             x:DataType="vm:ModbusViewModel">
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Spacing="8" Margin="8">
+
+      <TextBlock Text="Modbus 指令" FontSize="12" FontWeight="SemiBold" />
+      <Grid ColumnDefinitions="Auto,*">
+        <TextBlock Grid.Column="0" Text="模式" VerticalAlignment="Center" Margin="0,0,8,0" />
+        <ComboBox Grid.Column="1" ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode}" />
+      </Grid>
+      <Grid ColumnDefinitions="Auto,*">
+        <TextBlock Grid.Column="0" Text="功能码" VerticalAlignment="Center" Margin="0,0,8,0" />
+        <ComboBox Grid.Column="1" ItemsSource="{Binding Functions}" SelectedItem="{Binding SelectedFunction}" />
+      </Grid>
+      <Grid ColumnDefinitions="*,*,*">
+        <StackPanel Grid.Column="0" Margin="0,0,4,0">
+          <TextBlock Text="从站地址" FontSize="12" />
+          <TextBox Text="{Binding SlaveIdText}" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Margin="4,0">
+          <TextBlock Text="起始地址" FontSize="12" />
+          <TextBox Text="{Binding AddressText}" />
+        </StackPanel>
+        <StackPanel Grid.Column="2" Margin="4,0,0,0">
+          <TextBlock Text="值 / 数量" FontSize="12" />
+          <TextBox Text="{Binding ValueText}" />
+        </StackPanel>
+      </Grid>
+      <TextBlock Text="写入寄存器（10H 用，十六进制，空格分隔）" FontSize="12" />
+      <TextBox Text="{Binding RegistersText}" />
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+        <TextBlock Grid.Column="0" Text="目标会话" VerticalAlignment="Center" Margin="0,0,8,0" />
+        <ComboBox Grid.Column="1" ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedTarget}"
+                  MinWidth="110" HorizontalAlignment="Stretch" />
+        <Button Grid.Column="2" Content="构造" Command="{Binding BuildCommand}" Margin="6,0,0,0" />
+        <Button Grid.Column="3" Content="发送并校验" Command="{Binding SendCommand}" Margin="6,0,0,0" />
+      </Grid>
+
+      <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="12" Foreground="#888" />
+      <TextBlock Text="{Binding RequestHex, StringFormat='请求 {0}'}" TextWrapping="Wrap"
+                 FontFamily="Consolas,Monospace" FontSize="12" />
+      <TextBlock Text="{Binding ResponseHex, StringFormat='响应 {0}'}" TextWrapping="Wrap"
+                 FontFamily="Consolas,Monospace" FontSize="12" />
+      <TextBlock Text="{Binding ValidationStatus, StringFormat='校验 {0}'}" FontSize="12" />
+      <TextBlock Text="{Binding DataHex, StringFormat='数据 {0}'}" TextWrapping="Wrap"
+                 FontFamily="Consolas,Monospace" FontSize="12" />
+      <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" FontSize="12" Foreground="#888" />
+
+    </StackPanel>
+  </ScrollViewer>
+
+</UserControl>

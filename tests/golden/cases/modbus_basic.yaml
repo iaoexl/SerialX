@@ -1,0 +1,141 @@
+cases:
+  - name: read_holding_register_01
+    timeout_ms: 2000
+    steps:
+      - kind: send
+        hex: "01 03 00 00 00 01 84 0A"
+      - kind: expect
+        hex: "01 03 02 00 64"
+  - name: read_holding_register_02
+    timeout_ms: 2000
+    steps:
+      - kind: send
+        hex: "01 03 00 01 00 01 D5 CA"
+      - kind: expect
+        hex: "01 03 02 00 65"
+  - name: read_holding_register_03
+    timeout_ms: 2000
+    steps:
+      - kind: send
+        hex: "01 03 00 02 00 01 25 CA"
+      - kind: expect
+        hex: "01 03 02 00 66"
+  - name: read_holding_register_04
+    timeout_ms: 2000
+    steps:
+      - kind: send
+        hex: "01 03 00 03 00 01 74 0A"
+      - kind: expect
+        hex: "01 03 02 00 67"
+  - name: read_holding_register_05
+    timeout_ms: 2000
+    steps:
+      - kind: send
+        hex: "01 03 00 04 00 01 C5 C9"
+      - kind: expect
+        hex: "01 03 02 00 68"
+  - name: read_holding_register_06
+    timeout_ms: 2000
+    steps:
+      - kind: send
+        hex: "01 03 00 05 00 01 94 09"
+      - kind: expect
+        hex: "01 03 02 00 69"
+  - name: read_holding_register_07
+    timeout_ms: 2000
+    steps:
+      - kind: send
+        hex: "01 03 00 06 00 01 64 09"
+      - kind: expect
+        hex: "01 03 02 00 6A"
+  - name: read_holding_register_08
+    timeout_ms: 2000
+    steps:
+      - kind: send
+        hex: "01 03 00 07 00 01 35 C9"
+      - kind: expect
+        hex: "01 03 02 00 6B"
+  - name: read_holding_register_09
+    timeout_ms: 2000
+    steps:
+      - kind: send
+        hex: "01 03 00 08 00 01 85 C8"
+      - kind: expect
+        hex: "01 03 02 00 6C"
+  - name: read_holding_register_10
+    timeout_ms: 2000
+    steps:
+      - kind: send
+        hex: "01 03 00 09 00 01 D4 08"
+      - kind: expect
+        hex: "01 03 02 00 6D"
+  - name: read_holding_register_11
+    timeout_ms: 2000
+    steps:
+      - kind: send
+        hex: "01 03 00 0A 00 01 24 08"
+      - kind: expect
+        hex: "01 03 02 00 6E"
+  - name: read_holding_register_12
+    timeout_ms: 2000
+    steps:
+      - kind: send
+        hex: "01 03 00 0B 00 01 75 C8"
+      - kind: expect
+        hex: "01 03 02 00 6F"
+  - name: read_holding_register_13
+    timeout_ms: 2000
+    steps:
+      - kind: send
+        hex: "01 03 00 0C 00 01 C4 CB"
+      - kind: expect
+        hex: "01 03 02 00 70"
+  - name: read_holding_register_14
+    timeout_ms: 2000
+    steps:
+      - kind: send
+        hex: "01 03 00 0D 00 01 95 0B"
+      - kind: expect
+        hex: "01 03 02 00 71"
+  - name: read_holding_register_15
+    timeout_ms: 2000
+    steps:
+      - kind: send
+        hex: "01 03 00 0E 00 01 65 0B"
+      - kind: expect
+        hex: "01 03 02 00 72"
+  - name: read_holding_register_16
+    timeout_ms: 2000
+    steps:
+      - kind: send
+        hex: "01 03 00 0F 00 01 34 CB"
+      - kind: expect
+        hex: "01 03 02 00 73"
+  - name: read_holding_register_17
+    timeout_ms: 2000
+    steps:
+      - kind: send
+        hex: "01 03 00 10 00 01 85 C6"
+      - kind: expect
+        hex: "01 03 02 00 74"
+  - name: read_holding_register_18
+    timeout_ms: 2000
+    steps:
+      - kind: send
+        hex: "01 03 00 11 00 01 D4 06"
+      - kind: expect
+        hex: "01 03 02 00 75"
+  - name: read_holding_register_19
+    timeout_ms: 2000
+    steps:
+      - kind: send
+        hex: "01 03 00 12 00 01 24 06"
+      - kind: expect
+        hex: "01 03 02 00 76"
+  - name: read_holding_register_20
+    timeout_ms: 2000
+    steps:
+      - kind: send
+        hex: "01 03 00 13 00 01 75 C6"
+      - kind: expect
+        hex: "01 03 02 00 77"

@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SerialX.App.ViewModels"
+             x:Class="SerialX.App.Views.ReplayPanel"
+             x:DataType="vm:ReplayViewModel">
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Spacing="8" Margin="8">
+
+      <TextBlock Text="抓包文件" FontSize="12" FontWeight="SemiBold" />
+      <Grid ColumnDefinitions="*,Auto,Auto">
+        <TextBox Grid.Column="0" Text="{Binding FilePath}" PlaceholderText="选择 .sxcap 文件" />
+        <Button Grid.Column="1" Content="浏览" Click="Browse_Click" Margin="6,0,0,0" />
+        <Button Grid.Column="2" Content="加载" Command="{Binding LoadFileCommand}" Margin="6,0,0,0" />
+      </Grid>
+
+      <TextBlock Text="会话" FontSize="12" />
+      <TextBlock Text="{Binding SessionSummary}" TextWrapping="Wrap" FontSize="12" Foreground="#888" />
+
+      <TextBlock Text="{Binding FrameCount, StringFormat='总帧数 {0}'}" FontSize="12" />
+      <TextBlock Text="{Binding TimeRange}" TextWrapping="Wrap" FontSize="12" Foreground="#888" />
+      <TextBlock Text="{Binding Position, StringFormat='当前帧 {0}'}" FontSize="12" />
+
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <TextBlock Text="倍速" VerticalAlignment="Center" FontSize="12" />
+        <ComboBox ItemsSource="{Binding Speeds}" SelectedItem="{Binding Speed}" Width="80" />
+        <Button Content="播放" Command="{Binding PlayCommand}" />
+        <Button Content="暂停" Command="{Binding PauseCommand}" />
+        <Button Content="停止" Command="{Binding StopCommand}" />
+      </StackPanel>
+
+      <TextBlock Text="定位到帧序号（从 0 开始）" FontSize="12" />
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBox Grid.Column="0" Text="{Binding SeekIndex}" />
+        <Button Grid.Column="1" Content="跳转" Command="{Binding SeekCommand}"
+                CommandParameter="{Binding SeekIndex}" Margin="6,0,0,0" />
+      </Grid>
+
+      <TextBlock Text="导出" FontSize="12" />
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <Button Content="导出 CSV" Click="Export_Click" Tag="csv" />
+        <Button Content="导出 PCAPNG" Click="Export_Click" Tag="pcapng" />
+        <Button Content="导出 HEX" Click="Export_Click" Tag="hex" />
+      </StackPanel>
+
+      <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="12" Foreground="#888" />
+
+    </StackPanel>
+  </ScrollViewer>
+
+</UserControl>

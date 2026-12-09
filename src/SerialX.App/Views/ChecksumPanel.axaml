@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SerialX.App.ViewModels"
+             x:Class="SerialX.App.Views.ChecksumPanel"
+             x:DataType="vm:ChecksumViewModel">
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Spacing="8" Margin="8">
+
+      <TextBlock Text="校验计算" FontSize="12" FontWeight="SemiBold" />
+      <CheckBox Content="HEX 输入（否则 ASCII）" IsChecked="{Binding HexInput}" />
+      <TextBox Text="{Binding InputText}" PlaceholderText="输入 HEX 或 ASCII 内容" AcceptsReturn="True" Height="72" />
+      <Grid ColumnDefinitions="Auto,*">
+        <Button Grid.Column="0" Content="计算" Command="{Binding CalculateCommand}" />
+        <Button Grid.Column="1" Content="复制全部结果" Click="OnCopyResult" Tag="all" Margin="6,0,0,0" />
+      </Grid>
+      <TextBlock Text="{Binding ErrorMessage}" TextWrapping="Wrap" FontSize="12" Foreground="#C62828" />
+
+      <TextBlock Text="CRC16-Modbus" FontSize="12" />
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Grid.Column="0" Text="{Binding Result.Crc16Hex}" FontFamily="Consolas,Monospace" TextWrapping="Wrap" />
+        <Button Grid.Column="1" Content="复制" Click="OnCopyResult" Tag="Crc16Hex" Margin="6,0,0,0" />
+      </Grid>
+      <TextBlock Text="CRC32" FontSize="12" />
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Grid.Column="0" Text="{Binding Result.Crc32Hex}" FontFamily="Consolas,Monospace" TextWrapping="Wrap" />
+        <Button Grid.Column="1" Content="复制" Click="OnCopyResult" Tag="Crc32Hex" Margin="6,0,0,0" />
+      </Grid>
+      <TextBlock Text="MD5" FontSize="12" />
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Grid.Column="0" Text="{Binding Result.Md5Hex}" FontFamily="Consolas,Monospace" TextWrapping="Wrap" />
+        <Button Grid.Column="1" Content="复制" Click="OnCopyResult" Tag="Md5Hex" Margin="6,0,0,0" />
+      </Grid>
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Grid.Column="0" Text="{Binding Result.Md5Base64}" FontFamily="Consolas,Monospace" TextWrapping="Wrap" />
+        <Button Grid.Column="1" Content="复制" Click="OnCopyResult" Tag="Md5Base64" Margin="6,0,0,0" />
+      </Grid>
+      <TextBlock Text="SHA1" FontSize="12" />
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Grid.Column="0" Text="{Binding Result.Sha1Hex}" FontFamily="Consolas,Monospace" TextWrapping="Wrap" />
+        <Button Grid.Column="1" Content="复制" Click="OnCopyResult" Tag="Sha1Hex" Margin="6,0,0,0" />
+      </Grid>
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Grid.Column="0" Text="{Binding Result.Sha1Base64}" FontFamily="Consolas,Monospace" TextWrapping="Wrap" />
+        <Button Grid.Column="1" Content="复制" Click="OnCopyResult" Tag="Sha1Base64" Margin="6,0,0,0" />
+      </Grid>
+
+    </StackPanel>
+  </ScrollViewer>
+
+</UserControl>

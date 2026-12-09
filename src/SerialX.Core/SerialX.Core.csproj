@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>SerialX.Core</RootNamespace>
+    <AssemblyName>SerialX.Core</AssemblyName>
+    <!-- 分层铁律：本项目不得引用 Avalonia / SerialX.Automation / SerialX.App / SerialX.Cli。
+         Arch 测试会在 CI 中复核。 -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.IO.Ports" />
+    <PackageReference Include="MQTTnet" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SerialX.Core.Tests" />
+    <InternalsVisibleTo Include="SerialX.Integration.Tests" />
+  </ItemGroup>
+
+</Project>

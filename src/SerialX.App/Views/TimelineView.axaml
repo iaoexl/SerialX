@@ -1,0 +1,94 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SerialX.App.ViewModels"
+             x:Class="SerialX.App.Views.TimelineView"
+             x:DataType="vm:TimelineViewModel">
+
+  <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Margin="12" RowSpacing="8">
+
+    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+      <TextBlock Text="统一时间轴" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+      <Button Content="清空" Command="{Binding ClearCommand}" />
+      <Button Content="暂停 / 继续" Click="OnTogglePause" />
+      <Button Content="载入 10 万行演示数据" Click="OnLoadDemo" />
+      <Button Content="10k/s × 60s 性能注入" Command="{Binding RunThroughputProbeCommand}" />
+      <Button Content="复制选中帧" Click="OnCopySelected" />
+      <Button Content="导出 CSV" Click="OnExportCsv" />
+      <Button Content="导出 HEX" Click="OnExportHex" />
+      <Button Content="开始录制" Click="OnStartRecording" IsVisible="{Binding !IsRecording}" />
+      <Button Content="停止录制" Click="OnStopRecording" IsVisible="{Binding IsRecording}" />
+      <TextBlock Text="{Binding RecordedFrames, StringFormat='已录制 {0} 帧'}"
+                 VerticalAlignment="Center" IsVisible="{Binding IsRecording}" />
+    </StackPanel>
+
+    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+      <TextBlock Text="接收区设置" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" />
+      <TextBlock Text="显示" VerticalAlignment="Center" />
+      <ComboBox SelectedIndex="{Binding IsAsciiDisplay}" Width="90">
+        <ComboBoxItem Content="HEX" />
+        <ComboBoxItem Content="ASCII" />
+      </ComboBox>
+      <CheckBox Content="自动换行" IsChecked="{Binding AutoWrap}" />
+      <Button Content="另存为文本" Click="OnExportText" />
+      <Button Content="转向文件" Click="OnStartRedirect" IsVisible="{Binding !IsRedirecting}" />
+      <Button Content="停止转写" Click="OnStopRedirect" IsVisible="{Binding IsRedirecting}" />
+      <TextBlock Text="{Binding RedirectedFrames, StringFormat='已转写 {0} 帧'}"
+                 VerticalAlignment="Center" IsVisible="{Binding IsRedirecting}" />
+    </StackPanel>
+
+    <Border Grid.Row="2" Padding="10,6" CornerRadius="6" BorderThickness="1" BorderBrush="#33808080">
+      <TextBlock Text="{Binding StatusText}" FontSize="12" />
+    </Border>
+
+    <Border Grid.Row="3" CornerRadius="6" BorderThickness="1" BorderBrush="#33808080" ClipToBounds="True">
+      <Grid RowDefinitions="Auto,*">
+        <Border Grid.Row="0" Padding="10,5" Background="#1A808080">
+          <Grid ColumnDefinitions="60,210,60,70,100,60,*">
+            <TextBlock Grid.Column="0" Text="#" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="1" Text="时间" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="2" Text="会话" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="3" Text="方向" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="4" Text="间隔" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="5" Text="字节" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="6" Text="内容 (HEX)" FontWeight="SemiBold" />
+          </Grid>
+        </Border>
+        <ListBox Grid.Row="1" x:Name="TimelineList"
+                 ItemsSource="{Binding Rows}"
+                 SelectedItem="{Binding SelectedRow}"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListBox.ItemsPanel>
+            <ItemsPanelTemplate>
+              <VirtualizingStackPanel />
+            </ItemsPanelTemplate>
+          </ListBox.ItemsPanel>
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <Grid ColumnDefinitions="60,210,60,70,100,60,*" Margin="4,2">
+                <TextBlock Grid.Column="0" Text="{Binding Index}" FontFamily="Consolas,Monaco,monospace" />
+                <TextBlock Grid.Column="1" Text="{Binding TimeText}" FontFamily="Consolas,Monaco,monospace" />
+                <TextBlock Grid.Column="2" Text="{Binding SessionId}" />
+                <TextBlock Grid.Column="3" Text="{Binding Direction}" />
+                <TextBlock Grid.Column="4" Text="{Binding DeltaText}" />
+                <TextBlock Grid.Column="5" Text="{Binding Length}" />
+                <TextBlock Grid.Column="6" Text="{Binding Preview}" FontFamily="Consolas,Monaco,monospace"
+                           TextWrapping="Wrap" IsVisible="{Binding AutoWrap}" />
+                <TextBlock Grid.Column="6" Text="{Binding Preview}" FontFamily="Consolas,Monaco,monospace"
+                           TextTrimming="CharacterEllipsis" IsVisible="{Binding !AutoWrap}" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Grid>
+    </Border>
+
+    <Border Grid.Row="4" Padding="10" CornerRadius="6" BorderThickness="1" BorderBrush="#33808080">
+      <StackPanel Spacing="4">
+        <TextBlock Text="帧详情" FontSize="12" FontWeight="SemiBold" />
+        <TextBlock Text="{Binding SelectedRow.PayloadHex}" TextWrapping="Wrap" FontFamily="Consolas,Monaco,monospace" />
+      </StackPanel>
+    </Border>
+
+  </Grid>
+
+</UserControl>

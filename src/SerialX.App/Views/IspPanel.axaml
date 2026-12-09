@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SerialX.App.ViewModels"
+             x:Class="SerialX.App.Views.IspPanel"
+             x:DataType="vm:IspViewModel">
+
+  <StackPanel Margin="8" Spacing="8">
+    <WrapPanel ItemSpacing="8" LineSpacing="8" VerticalAlignment="Center">
+      <TextBlock Text="芯片系列" VerticalAlignment="Center" />
+      <ComboBox ItemsSource="{Binding Families}" SelectedItem="{Binding Family}" Width="130" />
+      <TextBlock Text="目标会话" VerticalAlignment="Center" />
+      <ComboBox ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedTarget}" Width="90" />
+      <Button Content="执行烧写" Command="{Binding RunCommand}" />
+    </WrapPanel>
+    <WrapPanel ItemSpacing="8" LineSpacing="8" VerticalAlignment="Center">
+      <TextBlock Text="起始地址（STM32）" VerticalAlignment="Center" />
+      <TextBox Text="{Binding AddressHex}" Width="120" />
+      <TextBlock Text="数据 HEX" VerticalAlignment="Center" />
+      <TextBox Text="{Binding DataHex}" Width="180" />
+    </WrapPanel>
+    <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="12" />
+  </StackPanel>
+
+</UserControl>

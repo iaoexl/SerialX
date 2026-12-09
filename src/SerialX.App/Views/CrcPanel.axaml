@@ -1,0 +1,42 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SerialX.App.ViewModels"
+             x:Class="SerialX.App.Views.CrcPanel"
+             x:DataType="vm:CrcViewModel">
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Spacing="10" Margin="8">
+
+      <TextBlock Text="校验值计算" FontSize="12" FontWeight="SemiBold" />
+      <ComboBox ItemsSource="{Binding Presets}" SelectedItem="{Binding SelectedPreset}" HorizontalAlignment="Stretch" />
+
+      <StackPanel Spacing="6" IsVisible="{Binding IsCustom}">
+        <TextBlock Text="多项式（16 位 HEX）" FontSize="12" />
+        <TextBox Text="{Binding Polynomial}" />
+        <TextBlock Text="初值（16 位 HEX）" FontSize="12" />
+        <TextBox Text="{Binding InitialValue}" />
+        <CheckBox Content="反射输入" IsChecked="{Binding ReflectInput}" />
+        <CheckBox Content="反射输出" IsChecked="{Binding ReflectOutput}" />
+        <TextBlock Text="异或输出（16 位 HEX）" FontSize="12" />
+        <TextBox Text="{Binding XorOut}" />
+      </StackPanel>
+
+      <CheckBox Content="输入为 HEX（否则按 ASCII）" IsChecked="{Binding InputIsHex}" />
+      <TextBox Text="{Binding Input}" PlaceholderText="待校验数据" />
+      <Button Content="计算" Command="{Binding ComputeCommand}" HorizontalAlignment="Stretch" />
+
+      <TextBlock Text="结果（HEX）" FontSize="12" />
+      <TextBox Text="{Binding OutputHex}" IsReadOnly="True" FontFamily="Consolas,Monaco,monospace" />
+      <TextBlock Text="字节序（大端）" FontSize="12" />
+      <TextBox Text="{Binding OutputBytesBigEndian}" IsReadOnly="True" FontFamily="Consolas,Monaco,monospace" />
+      <TextBlock Text="字节序（小端）" FontSize="12" />
+      <TextBox Text="{Binding OutputBytesLittleEndian}" IsReadOnly="True" FontFamily="Consolas,Monaco,monospace" />
+      <TextBlock Text="结果（十进制）" FontSize="12" />
+      <TextBox Text="{Binding OutputDecimal}" IsReadOnly="True" />
+
+      <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="12" Foreground="#E81123" />
+
+    </StackPanel>
+  </ScrollViewer>
+
+</UserControl>

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>SerialX.Arch.Tests</RootNamespace>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 测试需要加载各层程序集以检查引用图，因此这里显式引用全部项目。 -->
+    <ProjectReference Include="..\..\src\SerialX.Core\SerialX.Core.csproj" />
+    <ProjectReference Include="..\..\src\SerialX.Automation\SerialX.Automation.csproj" />
+    <ProjectReference Include="..\..\src\SerialX.App\SerialX.App.csproj" />
+  </ItemGroup>
+
+</Project>

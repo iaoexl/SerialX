@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SerialX.App.ViewModels"
+             x:Class="SerialX.App.Views.ValidatePanel"
+             x:DataType="vm:ValidateViewModel">
+
+  <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="8" RowSpacing="8">
+
+    <StackPanel Grid.Row="0" Spacing="6">
+      <TextBlock Text="YAML 用例" FontSize="12" FontWeight="SemiBold" />
+      <Grid ColumnDefinitions="*,Auto,Auto">
+        <TextBox Grid.Column="0" Text="{Binding CasePath}" PlaceholderText="选择 .yaml 用例文件" />
+        <Button Grid.Column="1" Content="浏览" Click="Browse_Click" Margin="6,0,0,0" />
+        <Button Grid.Column="2" Content="加载" Command="{Binding LoadCasesCommand}" Margin="6,0,0,0" />
+      </Grid>
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+        <TextBlock Grid.Column="0" Text="{Binding TargetLabel, StringFormat='目标会话 {0}'}" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Content="运行" Command="{Binding RunCommand}" />
+        <Button Grid.Column="2" Content="打开报告" Command="{Binding OpenReportCommand}" Margin="6,0,0,0" />
+        <TextBlock Grid.Column="3" Text="{Binding CaseCount, StringFormat='用例 {0}'}" VerticalAlignment="Center" Margin="8,0,0,0" />
+      </Grid>
+      <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="12" Foreground="#888" />
+      <TextBlock Text="{Binding PassedCount, StringFormat='通过 {0}'}" FontSize="12" />
+      <TextBlock Text="{Binding FailedCount, StringFormat='失败/超时 {0}'}" FontSize="12" />
+    </StackPanel>
+
+    <TextBlock Grid.Row="1" Text="逐条结果" FontSize="12" FontWeight="SemiBold" />
+
+    <ItemsControl Grid.Row="3" ItemsSource="{Binding Results}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:ValidateResultRow">
+          <Border BorderBrush="#DDD" BorderThickness="0,0,0,1" Padding="4">
+            <StackPanel Spacing="2">
+              <Grid ColumnDefinitions="2*,Auto,*">
+                <TextBlock Grid.Column="0" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="1" Text="{Binding Status}" Margin="8,0" />
+                <TextBlock Grid.Column="2" Text="{Binding Detail}" TextWrapping="Wrap" />
+              </Grid>
+              <TextBlock Text="{Binding ExpectedHex, StringFormat='期望 {0}'}"
+                         FontFamily="Consolas,Monospace" FontSize="12" />
+              <TextBlock Text="{Binding ActualHex, StringFormat='实际 {0}'}"
+                         FontFamily="Consolas,Monospace" FontSize="12" />
+            </StackPanel>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+  </Grid>
+
+</UserControl>

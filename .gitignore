@@ -1,0 +1,40 @@
+# 构建产物
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+artifacts/
+*.user
+*.suo
+*.binlog
+
+# 运行时下载物（不入库）
+python/runtime/
+
+# 测试与本地数据
+*.sxcap
+captures/
+TestResults/
+*.trx
+*.coverage
+
+# 编辑器
+.vs/
+.idea/
+.vscode/
+*.swp
+
+# 系统
+Thumbs.db
+.DS_Store
+
+# 日志
+*.log
+logs/
+
+# 审计报告
+docs/audit/
+
+# 中间过程 ADR/提案（仅保留 ADR-0001 与 M2 验收流程）
+docs/adr/ADR-000[2-8]-*.md
+docs/adr/PROPOSAL-*.md
