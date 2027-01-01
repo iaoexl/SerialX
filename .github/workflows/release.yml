@@ -62,7 +62,7 @@ jobs:
           dotnet build SerialX.sln -c Release --no-restore -warnaserror
           for proj in Core.Tests Integration.Tests Arch.Tests App.Tests; do
             dotnet test "tests/SerialX.$proj" --no-build -c Release 2>&1 | tee "verify-$proj.log" || {
-              grep -E "^failed |Assert\.|Exception|失败|Error Message" "verify-$proj.log" | head -40 | while IFS= read -r line; do
+              sed -r 's/\x1B\[[0-9;]*[mK]//g' "verify-$proj.log" | grep -E "failed |Assert|Exception|失败|Error Message|Test run summary|total:|error " | head -30 | while IFS= read -r line; do
                 echo "::error::[$proj] $line"
               done
               exit 1
