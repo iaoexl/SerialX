@@ -13,6 +13,7 @@ python/runtime/
 
 # 测试与本地数据
 *.sxcap
+!tests/golden/*.sxcap
 captures/
 TestResults/
 *.trx
