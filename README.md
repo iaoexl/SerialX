@@ -9,7 +9,7 @@
   <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-10%20LTS-512BD4" alt=".NET 10 LTS"></a>
   <a href="https://avaloniaui.net/"><img src="https://img.shields.io/badge/Avalonia-12.2.1-orange" alt="Avalonia 12.2.1"></a>
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/CPython-3.12.10-blue" alt="CPython 3.12.10"></a>
-  <a href="https://github.com/techtest/SerialX/releases"><img src="https://img.shields.io/badge/Version-0.0.1-blueviolet" alt="Version 0.0.1"></a>
+  <a href="https://github.com/techtest/SerialX/releases"><img src="https://img.shields.io/badge/Version-0.0.2-blueviolet" alt="Version 0.0.2"></a>
   <a href="contracts/VERSION"><img src="https://img.shields.io/badge/Contracts-1.0.1-green" alt="Contracts 1.0.1"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MITNC--1.0-yellow.svg" alt="MIT + NO CLAUDE License (MITNC-1.0)"></a>
 </p>
@@ -105,7 +105,7 @@ UI 侧 16 ms 定时器批量 Drain 后一次渲染；积压时只丢显示副本
 ```
 serialx/
 ├─ SerialX.sln                       解决方案
-├─ Directory.Build.props             统一版本 0.0.1 / net10.0 / C# 14 / Nullable / TreatWarningsAsErrors
+├─ Directory.Build.props             统一版本 0.0.2 / net10.0 / C# 14 / Nullable / TreatWarningsAsErrors
 ├─ Directory.Packages.props          中央包版本锁定
 ├─ global.json                       .NET SDK + Microsoft.Testing.Platform
 ├─ contracts/                        proto / capture-spec / schemas / VERSION

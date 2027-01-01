@@ -1,6 +1,6 @@
-# 当前版本 0.0.1；推送 v* tag（如 v0.0.1）触发 CNB Release 构建与附件上传。
+# 当前版本 0.0.2；推送数字版本号 tag（如 0.0.2，不带 v）触发 CNB Release 构建与附件上传。
 # 参照 docs/plan/release.md：tag_push → 构建 → git:release → cnbcool/attachments。
-v*:
+$:
   tag_push:
     - stages:
         # 1. 构建（CNB 以 Linux 容器为主；Windows 自包含包由 GitHub Actions 构建）

@@ -1,10 +1,10 @@
 name: Release
 
-# 当前版本 0.0.1；推送 v* tag（如 v0.0.1）触发构建并发布 GitHub Release。
+# 当前版本 0.0.2；推送数字版本号 tag（如 0.0.2，不带 v）触发构建并发布 GitHub Release。
 on:
   push:
     tags:
-      - 'v*'
+      - '[0-9]*'
 
 permissions:
   contents: write
