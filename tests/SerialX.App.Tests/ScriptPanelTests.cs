@@ -88,8 +88,10 @@ public sealed class ScriptPanelTests
     {
         string root = Path.Combine(Path.GetTempPath(), $"serialx-python-{Guid.NewGuid():N}");
         string runtimeDir = Path.Combine(root, "python", "runtime");
-        Directory.CreateDirectory(runtimeDir);
-        string executable = Path.Combine(runtimeDir, OperatingSystem.IsWindows() ? "python.exe" : "python3");
+        string executable = OperatingSystem.IsWindows()
+            ? Path.Combine(runtimeDir, "python.exe")
+            : Path.Combine(runtimeDir, "bin", "python3");
+        Directory.CreateDirectory(Path.GetDirectoryName(executable)!);
         File.WriteAllText(executable, string.Empty);
 
         try
