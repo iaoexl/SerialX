@@ -25,8 +25,8 @@ $:
         - name: test-app
           script: dotnet test tests/SerialX.App.Tests --no-build -c Release
 
-        # 2. 发布 Linux 自包含包并生成 SHA256
-        - name: publish
+        # 2. 发布 linux-x64 自包含包并生成 SHA256
+        - name: publish-linux
           script: |
             mkdir -p dist
             out="dist/SerialX-${CNB_BRANCH}-linux-x64"
@@ -34,7 +34,25 @@ $:
             tar -czf "dist/SerialX-${CNB_BRANCH}-linux-x64.tar.gz" -C "$out" .
             sha256sum "dist/SerialX-${CNB_BRANCH}-linux-x64.tar.gz" | awk '{print $1}' > "dist/SerialX-${CNB_BRANCH}-linux-x64.tar.gz.sha256"
 
-        # 3. 创建/更新 Release（内置任务，不传附件）
+        # 3. 发布 win-x64 自包含包（内嵌 CPython 3.12.10 embeddable，与 GitHub 产物一致）
+        - name: publish-win
+          script: |
+            command -v curl >/dev/null || { apt-get update -qq && apt-get install -y -qq curl unzip zip; }
+            command -v unzip >/dev/null || { apt-get update -qq && apt-get install -y -qq unzip; }
+            command -v zip >/dev/null || { apt-get update -qq && apt-get install -y -qq zip; }
+            pyzip="/tmp/python-3.12.10-embed-amd64.zip"
+            curl -fsSL -o "$pyzip" https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip
+            echo "fe8ef205f2e9c3ba44d0cf9954e1abd3  $pyzip" | md5sum -c -
+            rm -rf python/runtime
+            mkdir -p python/runtime
+            unzip -q "$pyzip" -d python/runtime
+            rm -f "$pyzip"
+            out="dist/SerialX-${CNB_BRANCH}-win-x64"
+            dotnet publish src/SerialX.App -c Release -r win-x64 --self-contained true -o "$out"
+            (cd "$out" && zip -q -r "../SerialX-${CNB_BRANCH}-win-x64.zip" .)
+            sha256sum "dist/SerialX-${CNB_BRANCH}-win-x64.zip" | awk '{print $1}' > "dist/SerialX-${CNB_BRANCH}-win-x64.zip.sha256"
+
+        # 4. 创建/更新 Release（内置任务，不传附件）
         - name: release
           type: git:release
           options:
@@ -43,10 +61,11 @@ $:
             preRelease: false
             latest: true
 
-        # 4. 上传附件（git:release 不管附件，必须单独传）
+        # 5. 上传附件（git:release 不管附件，必须单独传）
         - name: upload-assets
           image: cnbcool/attachments:latest
           settings:
             attachments:
               - dist/*.tar.gz
+              - dist/*.zip
               - dist/*.sha256
