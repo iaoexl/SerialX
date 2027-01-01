@@ -1,11 +1,12 @@
 # 当前版本 0.0.2；推送数字版本号 tag（如 0.0.2，不带 v）触发 CNB Release 构建与附件上传。
 # 参照 docs/plan/release.md：tag_push → 构建 → git:release → cnbcool/attachments。
+# 注：cnbcool/changelog 要求至少两个 tag，首个 tag 无法生成 changelog，故此处省略 changelog stage。
 $:
   tag_push:
     - docker:
         image: mcr.microsoft.com/dotnet/sdk:10.0
       stages:
-        # 1. 还原、构建与测试（拆分为独立 stage 便于定位失败步骤）
+        # 1. 还原、构建与测试
         - name: restore
           script: dotnet restore SerialX.sln
 
@@ -13,20 +14,15 @@ $:
           script: dotnet build SerialX.sln -c Release --no-restore -warnaserror
 
         - name: test-core
-          allowFailure: true
-          script: |
-            dotnet test tests/SerialX.Core.Tests --no-build -c Release 2>&1 | tee test-core.log
+          script: dotnet test tests/SerialX.Core.Tests --no-build -c Release
 
         - name: test-integration
-          allowFailure: true
           script: dotnet test tests/SerialX.Integration.Tests --no-build -c Release
 
         - name: test-arch
-          allowFailure: true
           script: dotnet test tests/SerialX.Arch.Tests --no-build -c Release
 
         - name: test-app
-          allowFailure: true
           script: dotnet test tests/SerialX.App.Tests --no-build -c Release
 
         # 2. 发布 Linux 自包含包并生成 SHA256
@@ -38,26 +34,19 @@ $:
             tar -czf "dist/SerialX-${CNB_BRANCH}-linux-x64.tar.gz" -C "$out" .
             sha256sum "dist/SerialX-${CNB_BRANCH}-linux-x64.tar.gz" | awk '{print $1}' > "dist/SerialX-${CNB_BRANCH}-linux-x64.tar.gz.sha256"
 
-        # 3. 生成 changelog
-        - name: changelog
-          image: cnbcool/changelog
-          settings:
-            latestChangeLogTarget: LATEST_CHANGELOG.md
-
-        # 4. 创建/更新 Release（内置任务，不传附件）
+        # 3. 创建/更新 Release（内置任务，不传附件）
         - name: release
           type: git:release
           options:
             title: ${CNB_BRANCH}
-            descriptionFromFile: LATEST_CHANGELOG.md
+            description: SerialX ${CNB_BRANCH}
             preRelease: false
             latest: true
 
-        # 5. 上传附件（git:release 不管附件，必须单独传）
+        # 4. 上传附件（git:release 不管附件，必须单独传）
         - name: upload-assets
           image: cnbcool/attachments:latest
           settings:
             attachments:
               - dist/*.tar.gz
               - dist/*.sha256
-              - test-core.log
