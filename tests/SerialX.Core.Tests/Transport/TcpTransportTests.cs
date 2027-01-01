@@ -300,9 +300,12 @@ public sealed class TcpTransportTests
             Reconnect = ReconnectPolicy.Disabled,
         });
 
-        var ex = await Assert.ThrowsAsync<TransportTimeoutException>(
+        // 连接未监听的回环端口：Windows 等待至超时（TransportTimeoutException），
+        // Linux 立即 RST（Connection refused → IOException）。两者均为 IOException，
+        // 且都应将状态置为 Failed 并允许监听起来后重试。
+        var ex = await Assert.ThrowsAnyAsync<IOException>(
             () => transport.OpenAsync(TestContext.Current.CancellationToken).AsTask());
-        Assert.Contains("超时", ex.Message);
+        Assert.Contains($"{IPAddress.Loopback}:{port}", ex.Message);
         Assert.Equal(TransportState.Failed, transport.Status.State);
         Assert.NotNull(transport.Status.LastError);
 
