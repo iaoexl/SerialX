@@ -8,42 +8,116 @@
         Icon="/Assets/SerialX-Logo.ico"
         Width="1920" Height="1080"
         MinWidth="1100" MinHeight="620"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="30"
+        WindowDecorations="BorderOnly"
         WindowStartupLocation="CenterScreen">
 
-  <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="10" RowSpacing="6">
+  <Window.Styles>
+    <Style Selector="Button.TitleBarButton">
+      <Setter Property="Width" Value="40" />
+      <Setter Property="Height" Value="28" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.TitleBarButton:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource TitleBarHoverBrush}" />
+    </Style>
+    <Style Selector="Button.TitleBarCloseButton:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource TitleBarCloseHoverBrush}" />
+    </Style>
+    <Style Selector="Button.TitleBarCloseButton:pointerover Path">
+      <Setter Property="Stroke" Value="White" />
+    </Style>
+  </Window.Styles>
 
-    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-      <TextBlock Text="{Binding Headline}" FontSize="14" FontWeight="SemiBold" />
-      <TextBlock Text="{Binding Subline}" FontSize="12" Opacity="0.65" VerticalAlignment="Center" />
-    </StackPanel>
+  <Grid RowDefinitions="28,*">
 
-    <views:SessionTabBar Grid.Row="1" DataContext="{Binding Tabs}" Height="42" />
+    <Border Grid.Row="0" Background="{DynamicResource TitleBarBackgroundBrush}">
+      <Grid ColumnDefinitions="*,Auto">
+        <Grid Grid.Column="0" Background="Transparent" PointerPressed="OnTitleBarPointerPressed"
+              DoubleTapped="OnTitleBarDoubleTapped">
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+            <Image Source="/Assets/SerialX-Logo.ico" Width="16" Height="16" Margin="0,0,8,0" />
+            <TextBlock Text="{Binding Title}" VerticalAlignment="Center"
+                       Foreground="{DynamicResource TitleBarForegroundBrush}" />
+          </StackPanel>
+        </Grid>
 
-    <Grid Grid.Row="2" ColumnDefinitions="280,*,6,600" ColumnSpacing="8">
+        <StackPanel Grid.Column="1" Orientation="Horizontal">
+          <Button x:Name="ThemeModeButton" Classes="TitleBarButton" Click="OnThemeModeClick" ToolTip.Tip="切换皮肤">
+            <Grid Width="16" Height="16">
+              <Path x:Name="DarkGlyph" Width="16" Height="16" Stretch="Uniform"
+                    Data="M12,3 A9,9 0 1,0 21,12 A7,7 0 1,1 12,3 Z"
+                    Stroke="{DynamicResource TitleBarForegroundBrush}" StrokeThickness="1.6"
+                    Fill="Transparent" StrokeJoin="Round" />
+              <Path x:Name="SystemGlyph" Width="16" Height="16" Stretch="Uniform"
+                    Data="M3,4 H21 V16 H3 Z M9,20 H15 M12,16 V20"
+                    Stroke="{DynamicResource TitleBarForegroundBrush}" StrokeThickness="1.6"
+                    Fill="Transparent" />
+              <Path x:Name="LightGlyph" Width="16" Height="16" Stretch="Uniform"
+                    Data="M12,8 A4,4 0 1,0 12,16 A4,4 0 1,0 12,8 Z M12,2 V4 M12,20 V22 M2,12 H4 M20,12 H22 M4.9,4.9 L6.3,6.3 M17.7,17.7 L19.1,19.1 M19.1,4.9 L17.7,6.3 M6.3,17.7 L4.9,19.1"
+                    Stroke="{DynamicResource TitleBarForegroundBrush}" StrokeThickness="1.5"
+                    Fill="Transparent" />
+            </Grid>
+          </Button>
+          <Button Classes="TitleBarButton" Click="OnSettingsClick" ToolTip.Tip="设置">
+            <Path Width="16" Height="16" Stretch="Uniform" Fill="{DynamicResource TitleBarForegroundBrush}"
+                  Data="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.43-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.49-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z" />
+          </Button>
+          <Button Classes="TitleBarButton" Click="OnMinimizeClick" ToolTip.Tip="最小化">
+            <Border Width="12" Height="1.2" Background="{DynamicResource TitleBarForegroundBrush}" />
+          </Button>
+          <Button Classes="TitleBarButton" Click="OnMaximizeClick" ToolTip.Tip="最大化 / 还原">
+            <Grid Width="16" Height="16">
+              <Path x:Name="MaximizeGlyph" Width="16" Height="16" Stretch="Uniform" Data="M5,5 H19 V19 H5 Z"
+                    Stroke="{DynamicResource TitleBarForegroundBrush}" StrokeThickness="1.2" />
+              <Path x:Name="RestoreGlyph" Width="16" Height="16" Stretch="Uniform" Data="M7,3 H19 V15 H7 Z M5,7 V21 H17"
+                    Stroke="{DynamicResource TitleBarForegroundBrush}" StrokeThickness="1.2" IsVisible="False" />
+            </Grid>
+          </Button>
+          <Button Classes="TitleBarButton TitleBarCloseButton" Click="OnCloseClick" ToolTip.Tip="关闭">
+            <Path Width="16" Height="16" Stretch="Uniform" Data="M5,5 L19,19 M19,5 L5,19"
+                  Stroke="{DynamicResource TitleBarForegroundBrush}" StrokeThickness="1.2" />
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
 
-      <Border Grid.Column="0" CornerRadius="6" BorderThickness="1" BorderBrush="#33808080" ClipToBounds="True">
-        <views:SessionConfigPanel DataContext="{Binding Config}" />
-      </Border>
+    <Grid Grid.Row="1" RowDefinitions="Auto,*,Auto" Margin="10,6,10,10" RowSpacing="6">
 
-      <Grid Grid.Column="1" RowDefinitions="*,Auto">
-        <views:TimelineView DataContext="{Binding Timeline}" />
-        <Border Grid.Row="1" CornerRadius="6" BorderThickness="1" BorderBrush="#33808080" Margin="0,6,0,0">
-          <views:SendPanel DataContext="{Binding SendPanel}" />
+      <views:SessionTabBar Grid.Row="0" DataContext="{Binding Tabs}" />
+
+      <Grid Grid.Row="1" ColumnDefinitions="280,*,6,600" ColumnSpacing="8">
+
+        <Border Grid.Column="0" CornerRadius="6" BorderThickness="1" BorderBrush="#33808080" ClipToBounds="True">
+          <views:SessionConfigPanel DataContext="{Binding Config}" />
         </Border>
+
+        <Grid Grid.Column="1" RowDefinitions="*,Auto">
+          <views:TimelineView DataContext="{Binding Timeline}" />
+          <Border Grid.Row="1" CornerRadius="6" BorderThickness="1" BorderBrush="#33808080" Margin="0,6,0,0">
+            <views:SendPanel DataContext="{Binding SendPanel}" />
+          </Border>
+        </Grid>
+
+        <GridSplitter Grid.Column="2" Width="6" HorizontalAlignment="Center" VerticalAlignment="Stretch"
+                      Background="#33808080" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" />
+
+        <Border Grid.Column="3" CornerRadius="6" BorderThickness="1" BorderBrush="#33808080" ClipToBounds="True">
+          <views:ToolboxView DataContext="{Binding Toolbox}" />
+        </Border>
+
       </Grid>
 
-      <GridSplitter Grid.Column="2" Width="6" HorizontalAlignment="Center" VerticalAlignment="Stretch"
-                    Background="#33808080" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" />
-
-      <Border Grid.Column="3" CornerRadius="6" BorderThickness="1" BorderBrush="#33808080" ClipToBounds="True">
-        <views:ToolboxView DataContext="{Binding Toolbox}" />
+      <Border Grid.Row="2" Padding="8,5" CornerRadius="6" BorderThickness="1" BorderBrush="#33808080">
+        <TextBlock Text="{Binding StatusText}" FontSize="12" />
       </Border>
 
     </Grid>
-
-    <Border Grid.Row="3" Padding="8,5" CornerRadius="6" BorderThickness="1" BorderBrush="#33808080">
-      <TextBlock Text="{Binding StatusText}" FontSize="12" />
-    </Border>
 
   </Grid>
 

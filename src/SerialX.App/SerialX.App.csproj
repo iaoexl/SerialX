@@ -32,4 +32,25 @@
     <ProjectReference Include="..\SerialX.Automation\SerialX.Automation.csproj" />
   </ItemGroup>
 
+  <Target Name="GenerateBuildStamp" BeforeTargets="CoreCompile" Condition="'$(BuildCommit)' == ''">
+    <Exec Command="git -C &quot;$(MSBuildThisFileDirectory)..\..&quot; rev-parse --short HEAD"
+          ConsoleToMSBuild="true" IgnoreExitCode="true" StandardOutputImportance="low" StandardErrorImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="BuildCommit" />
+    </Exec>
+  </Target>
+
+  <Target Name="WriteBuildStamp" BeforeTargets="CoreCompile" DependsOnTargets="GenerateBuildStamp">
+    <PropertyGroup>
+      <BuildCommit Condition="'$(BuildCommit)' == ''">dev</BuildCommit>
+      <BuildDate Condition="'$(BuildDate)' == ''">$([System.DateTime]::Now.ToString('yyyy-MM-dd'))</BuildDate>
+      <BuildStampFile>$(IntermediateOutputPath)BuildStamp.g.cs</BuildStampFile>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(BuildStampFile)" Overwrite="true"
+                      Lines="namespace SerialX.App%3B public static class BuildStamp { public const string Version = &quot;$(Version)&quot;%3B public const string Commit = &quot;$(BuildCommit)&quot;%3B public const string Date = &quot;$(BuildDate)&quot;%3B }" />
+    <ItemGroup>
+      <Compile Include="$(BuildStampFile)" />
+      <FileWrites Include="$(BuildStampFile)" />
+    </ItemGroup>
+  </Target>
+
 </Project>

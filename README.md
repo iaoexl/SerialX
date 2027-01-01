@@ -9,8 +9,7 @@
   <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-10%20LTS-512BD4" alt=".NET 10 LTS"></a>
   <a href="https://avaloniaui.net/"><img src="https://img.shields.io/badge/Avalonia-12.2.1-orange" alt="Avalonia 12.2.1"></a>
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/CPython-3.12.10-blue" alt="CPython 3.12.10"></a>
-  <a href="https://github.com/techtest/SerialX/releases"><img src="https://img.shields.io/badge/Version-0.0.2-blueviolet" alt="Version 0.0.2"></a>
-  <a href="contracts/VERSION"><img src="https://img.shields.io/badge/Contracts-1.0.1-green" alt="Contracts 1.0.1"></a>
+  <a href="https://github.com/iaoexl/SerialX/releases"><img src="https://img.shields.io/badge/Version-0.0.3-blueviolet" alt="Version 0.0.3"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MITNC--1.0-yellow.svg" alt="MIT + NO CLAUDE License (MITNC-1.0)"></a>
 </p>
 
@@ -63,14 +62,13 @@
 ### 🏗️ 工程质量
 - 分层由 csproj 引用与 `SerialX.Arch.Tests` 双重保证；`SerialX.Core` 零 UI 依赖
 - 依赖版本在 `Directory.Packages.props` 精确锁定
-- 契约版本由 `contracts/VERSION` 唯一维护
 
 ---
 
 ## 📥 获取
 
-- Releases：[GitHub](https://github.com/iaoexl/SerialX/releases) · [CNB](https://cnb.cool/techtest/SerialX/-/releases)
-- 源码：`git clone https://github.com/iaoexl/SerialX.git` 或 `git clone https://cnb.cool/techtest/SerialX.git`
+- Releases：[GitHub](https://github.com/iaoexl/SerialX/releases) · [CNB](https://cnb.cool/iaoexl/techtest/SerialX/-/releases)
+- 源码：`git clone https://github.com/iaoexl/SerialX.git` 或 `git clone https://cnb.cool/iaoexl/techtest/SerialX.git`
 
 > `artifacts/` 为本地构建产物目录，不纳入 Git 仓库；发布包统一由 Releases 提供。
 
@@ -105,10 +103,10 @@ UI 侧 16 ms 定时器批量 Drain 后一次渲染；积压时只丢显示副本
 ```
 serialx/
 ├─ SerialX.sln                       解决方案
-├─ Directory.Build.props             统一版本 0.0.2 / net10.0 / C# 14 / Nullable / TreatWarningsAsErrors
+├─ Directory.Build.props             统一版本 0.0.3 / net10.0 / C# 14 / Nullable / TreatWarningsAsErrors
 ├─ Directory.Packages.props          中央包版本锁定
 ├─ global.json                       .NET SDK + Microsoft.Testing.Platform
-├─ contracts/                        proto / capture-spec / schemas / VERSION
+├─ contracts/                        proto / capture-spec / schemas
 ├─ src/
 │  ├─ SerialX.Core/                   传输 · 分帧 · 协议 · 抓包 · Session（零 UI）
 │  ├─ SerialX.Automation/             Python 沙箱 · JSON-RPC · 用例 runner
@@ -151,7 +149,7 @@ serialx/
 
 ## 🤝 贡献
 1. 提交信息格式：`<type>(<task-id>)[<tool>]: <50 字以内描述>`。
-2. 契约变更只能由架构负责人执行并 bump `contracts/VERSION`；不确定时先查 `contracts/`，仍无结论则提 issue 给维护者，不要猜。
+2. 契约（`contracts/`）变更只能由架构负责人执行；不确定时先查 `contracts/`，仍无结论则提 issue 给维护者，不要猜。
 
 ---
 

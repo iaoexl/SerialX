@@ -4,14 +4,6 @@ package serialx.v1;
 
 option csharp_namespace = "SerialX.Contracts.V1";
 
-// 契约版本。任何不兼容变更必须同时 bump 本字段与 contracts/VERSION。
-// 1.0.0 - 初始冻结版本
-message ContractVersion {
-  uint32 major = 1;
-  uint32 minor = 2;
-  uint32 patch = 3;
-}
-
 // 数据方向。数值与 .sxcap 记录头中的 dir 字段一致，不得改动。
 enum Direction {
   DIRECTION_UNSPECIFIED = 0;
@@ -229,8 +221,10 @@ message ScriptResult {
 // 运行时走 stdio JSON-RPC 2.0，方法名与本 service 的 rpc 名一致。
 // proto 仅用于定义类型与生成各语言 DTO，不启用 gRPC 传输。
 
+message HelloRequest {}
+
 service Engine {
-  rpc Hello(ContractVersion) returns (SessionInfo);
+  rpc Hello(HelloRequest) returns (SessionInfo);
   rpc OpenSession(SessionConfig) returns (SessionInfo);
   rpc CloseSession(SessionInfo) returns (SessionInfo);
   rpc Send(SendRequest) returns (ScriptResult);

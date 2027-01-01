@@ -36,7 +36,7 @@ New-Item -ItemType Directory -Force -Path $runtimeDir | Out-Null
 Expand-Archive -Path $zipPath -DestinationPath $runtimeDir -Force
 Remove-Item $zipPath -Force
 
-$manifestPath = Join-Path $root 'artifacts/preview/python-runtime-manifest.json'
+$manifestPath = Join-Path $root 'artifacts/release/python-runtime-manifest.json'
 New-Item -ItemType Directory -Force -Path (Split-Path $manifestPath) | Out-Null
 $manifest = [ordered]@{
     version     = $Version

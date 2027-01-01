@@ -3,6 +3,35 @@
              x:Class="SerialX.App.App"
              RequestedThemeVariant="Default">
 
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="TitleBarBackgroundBrush" Color="#FFF7F7FA" />
+          <SolidColorBrush x:Key="TitleBarHoverBrush" Color="#FFE5E5EE" />
+          <SolidColorBrush x:Key="TitleBarForegroundBrush" Color="#FF222228" />
+          <SolidColorBrush x:Key="TitleBarCloseHoverBrush" Color="#FFE81123" />
+          <SolidColorBrush x:Key="SettingsBackgroundBrush" Color="#FFF7F7FA" />
+          <SolidColorBrush x:Key="SettingsCardBrush" Color="#FFFFFFFF" />
+          <SolidColorBrush x:Key="SettingsBorderBrush" Color="#FFDCDCE4" />
+          <SolidColorBrush x:Key="SettingsSubtleBrush" Color="#FF60606C" />
+          <SolidColorBrush x:Key="SettingsNavActiveBrush" Color="#FFE5E5EE" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="TitleBarBackgroundBrush" Color="#FF17171C" />
+          <SolidColorBrush x:Key="TitleBarHoverBrush" Color="#FF33333F" />
+          <SolidColorBrush x:Key="TitleBarForegroundBrush" Color="#FFE8E8EE" />
+          <SolidColorBrush x:Key="TitleBarCloseHoverBrush" Color="#FFC42B1C" />
+          <SolidColorBrush x:Key="SettingsBackgroundBrush" Color="#FF1E1E24" />
+          <SolidColorBrush x:Key="SettingsCardBrush" Color="#FF25252E" />
+          <SolidColorBrush x:Key="SettingsBorderBrush" Color="#FF3A3A46" />
+          <SolidColorBrush x:Key="SettingsSubtleBrush" Color="#FF90909C" />
+          <SolidColorBrush x:Key="SettingsNavActiveBrush" Color="#FF33333F" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+
   <Application.Styles>
     <FluentTheme />
     <Style Selector="TextBlock">

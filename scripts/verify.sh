@@ -19,13 +19,5 @@ step "单元测试"           dotnet test tests/SerialX.Core.Tests --no-build -c
 step "集成测试"           dotnet test tests/SerialX.Integration.Tests --no-build -c Release
 step "分层规则"           dotnet test tests/SerialX.Arch.Tests --no-build -c Release
 
-if command -v pwsh >/dev/null 2>&1; then
-    step "契约同步" pwsh "$root/scripts/check-contracts.ps1"
-else
-    echo
-    echo "==> 契约同步（降级为 bash 实现，因未安装 pwsh）"
-    python3 "$root/scripts/check_contracts.py"
-fi
-
 echo
 echo "全部通过。"

@@ -9,7 +9,6 @@ namespace SerialX.Arch.Tests;
 public sealed class RepoRuleTests
 {
     [Theory]
-    [InlineData("contracts/VERSION")]
     [InlineData("contracts/serialx.proto")]
     [InlineData("contracts/capture-spec.md")]
     [InlineData("contracts/schemas/session.schema.json")]

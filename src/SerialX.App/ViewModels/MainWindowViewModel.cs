@@ -54,11 +54,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     public SessionTimelineAggregator Aggregator =>
         _aggregator ?? throw new ObjectDisposedException(nameof(MainWindowViewModel));
 
-    public string Title { get; } = $"{SerialXInfo.ProductName} {SerialXInfo.ContractVersion}";
-
-    public string Headline { get; } = SerialXInfo.ProductName;
-
-    public string Subline { get; } = $"串口 / 网络调试工作台　契约版本 {SerialXInfo.ContractVersion}";
+    public string Title { get; } = $"{SerialXInfo.ProductName} 跨平台串口 / 网络调试工作台";
 
     /// <summary>全局 RX：所有会话采集总数，直接读取 Timeline 的四口径之一。</summary>
     public long GlobalRxCount => Timeline.SessionCapturedCount;

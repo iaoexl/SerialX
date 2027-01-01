@@ -3,7 +3,7 @@
     SerialX 唯一验证入口。agent 提交前必须跑通，并贴出完整输出。
 
 .DESCRIPTION
-    依次执行：还原 → 格式检查 → 编译（警告即错误）→ 单元测试 → 集成测试 → 分层规则 → 契约同步。
+    依次执行：还原 → 格式检查 → 编译（警告即错误）→ 单元测试 → 集成测试 → 分层规则。
     任何一步失败立即中止并返回非零退出码。
 
 .NOTES
@@ -36,7 +36,6 @@ try {
     Invoke-Step -Name "单元测试" -Action { dotnet test tests/SerialX.Core.Tests --no-build -c Release }
     Invoke-Step -Name "集成测试" -Action { dotnet test tests/SerialX.Integration.Tests --no-build -c Release }
     Invoke-Step -Name "分层规则" -Action { dotnet test tests/SerialX.Arch.Tests --no-build -c Release }
-    Invoke-Step -Name "契约同步" -Action { & (Join-Path $PSScriptRoot "check-contracts.ps1") }
 
     Write-Host ""
     Write-Host "全部通过。" -ForegroundColor Green

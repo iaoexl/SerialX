@@ -1,0 +1,103 @@
+using System.Diagnostics;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Styling;
+
+namespace SerialX.App.Views;
+
+/// <summary>设置窗口：左侧「常规 / 关于」，右侧为对应内容（参照 pingviewer 设置样式）。</summary>
+public partial class SettingsWindow : Window
+{
+    public SettingsWindow()
+    {
+        InitializeComponent();
+        App.ThemeChanged += UpdateThemeSelection;
+        AboutVersion.Text = $"版本 {BuildStamp.Version}";
+        AboutBuild.Text = $"构建 {BuildStamp.Commit} · {BuildStamp.Date}";
+        UpdateHint.Text = $"当前版本 {BuildStamp.Version}";
+        UpdateThemeSelection();
+        ShowGeneral();
+    }
+
+    private void OnTitleBarPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            BeginMoveDrag(e);
+    }
+
+    private void OnTitleBarDoubleTapped(object? sender, TappedEventArgs e) =>
+        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+
+    private void OnCloseClick(object? sender, RoutedEventArgs e) => Close();
+
+    private void ShowGeneral()
+    {
+        SectionTitle.Text = "常规";
+        GeneralSection.IsVisible = true;
+        AboutSection.IsVisible = false;
+        Highlight(GeneralNav);
+    }
+
+    private void ShowAbout()
+    {
+        SectionTitle.Text = "关于";
+        GeneralSection.IsVisible = false;
+        AboutSection.IsVisible = true;
+        Highlight(AboutNav);
+    }
+
+    private void Highlight(Button active)
+    {
+        GeneralNav.Classes.Set("active", active == GeneralNav);
+        AboutNav.Classes.Set("active", active == AboutNav);
+    }
+
+    private void OnGeneralClick(object? sender, RoutedEventArgs e) => ShowGeneral();
+
+    private void OnAboutClick(object? sender, RoutedEventArgs e) => ShowAbout();
+
+    private void OnDarkThemeClick(object? sender, RoutedEventArgs e) => App.SetTheme(ThemeVariant.Dark);
+
+    private void OnSystemThemeClick(object? sender, RoutedEventArgs e) => App.SetTheme(ThemeVariant.Default);
+
+    private void OnLightThemeClick(object? sender, RoutedEventArgs e) => App.SetTheme(ThemeVariant.Light);
+
+    private void UpdateThemeSelection()
+    {
+        var theme = App.CurrentTheme;
+        DarkThemeOption.IsChecked = theme == ThemeVariant.Dark;
+        SystemThemeOption.IsChecked = theme == ThemeVariant.Default;
+        LightThemeOption.IsChecked = theme == ThemeVariant.Light;
+        CurrentThemeText.Text = theme == ThemeVariant.Dark
+            ? "当前：暗黑模式"
+            : theme == ThemeVariant.Light
+                ? "当前：亮色模式"
+                : "当前：跟随系统";
+    }
+
+    private void OnRestoreDefaultsClick(object? sender, RoutedEventArgs e)
+    {
+        if (GeneralSection.IsVisible)
+            App.SetTheme(ThemeVariant.Default);
+    }
+
+    private void OnRepoClick(object? sender, RoutedEventArgs e) => OpenUrl("https://github.com/iaoexl/SerialX");
+
+    private void OnCheckUpdateClick(object? sender, RoutedEventArgs e)
+    {
+        var url = UpdateSource.SelectedIndex == 1
+            ? "https://cnb.cool/iaoexl/techtest/SerialX/-/releases"
+            : "https://github.com/iaoexl/SerialX/releases";
+        OpenUrl(url);
+    }
+
+    private static void OpenUrl(string url) =>
+        Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+
+    protected override void OnClosed(EventArgs e)
+    {
+        App.ThemeChanged -= UpdateThemeSelection;
+        base.OnClosed(e);
+    }
+}

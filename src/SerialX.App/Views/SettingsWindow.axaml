@@ -1,0 +1,208 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="SerialX.App.Views.SettingsWindow"
+        Title="设置"
+        Width="900" Height="620"
+        MinWidth="760" MinHeight="480"
+        Background="{DynamicResource SettingsBackgroundBrush}"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="32"
+        WindowDecorations="BorderOnly"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False">
+
+  <Window.Styles>
+    <Style Selector="Button.WindowButton">
+      <Setter Property="Width" Value="40" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.WindowButton:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource TitleBarHoverBrush}" />
+    </Style>
+    <Style Selector="Button.WindowCloseButton:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource TitleBarCloseHoverBrush}" />
+    </Style>
+    <Style Selector="Button.WindowCloseButton:pointerover Path">
+      <Setter Property="Stroke" Value="White" />
+    </Style>
+    <Style Selector="Button.NavButton">
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="12,8" />
+      <Setter Property="CornerRadius" Value="6" />
+    </Style>
+    <Style Selector="Button.NavButton:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource TitleBarHoverBrush}" />
+    </Style>
+    <Style Selector="Button.NavButton.active /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SettingsNavActiveBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.ThemeOption">
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{DynamicResource SettingsBorderBrush}" />
+      <Setter Property="Background" Value="{DynamicResource SettingsCardBrush}" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Padding" Value="12,5" />
+    </Style>
+    <Style Selector="ToggleButton.ThemeOption:checked /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SettingsNavActiveBrush}" />
+    </Style>
+  </Window.Styles>
+
+  <Grid RowDefinitions="32,*">
+
+    <Border Grid.Row="0" Background="{DynamicResource TitleBarBackgroundBrush}">
+      <Grid ColumnDefinitions="*,Auto">
+        <Grid Grid.Column="0" Background="Transparent" PointerPressed="OnTitleBarPointerPressed"
+              DoubleTapped="OnTitleBarDoubleTapped">
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0" Spacing="8">
+            <Path Width="16" Height="16" Stretch="Uniform"
+                  Fill="{DynamicResource TitleBarForegroundBrush}"
+                  Data="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.43-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.49-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z" />
+            <TextBlock Text="设置" VerticalAlignment="Center" FontWeight="SemiBold"
+                       Foreground="{DynamicResource TitleBarForegroundBrush}" />
+          </StackPanel>
+        </Grid>
+        <Button Grid.Column="1" Classes="WindowButton WindowCloseButton" Click="OnCloseClick" ToolTip.Tip="关闭">
+          <Path Width="16" Height="16" Stretch="Uniform" Data="M5,5 L19,19 M19,5 L5,19"
+                Stroke="{DynamicResource TitleBarForegroundBrush}" StrokeThickness="1.2" />
+        </Button>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="1" ColumnDefinitions="180,*">
+
+      <Border Grid.Column="0" Background="{DynamicResource SettingsCardBrush}"
+              BorderBrush="{DynamicResource SettingsBorderBrush}" BorderThickness="0,0,1,0">
+        <StackPanel Margin="10,16,10,0" Spacing="4">
+          <Button x:Name="GeneralNav" Classes="NavButton" Click="OnGeneralClick">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Path Width="16" Height="16" Stretch="Uniform"
+                    Fill="{DynamicResource SettingsSubtleBrush}"
+                    Data="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.43-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.49-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z" />
+              <TextBlock Text="常规" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button x:Name="AboutNav" Classes="NavButton" Click="OnAboutClick">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Path Width="16" Height="16" Stretch="Uniform"
+                    Fill="{DynamicResource SettingsSubtleBrush}"
+                    Data="M12,2 A10,10 0 1,0 12,22 A10,10 0 1,0 12,2 Z M11,11 H13 V17 H11 Z M11,7 H13 V9 H11 Z" />
+              <TextBlock Text="关于" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Border>
+
+      <Grid Grid.Column="1" RowDefinitions="Auto,*">
+        <Border Grid.Row="0" BorderBrush="{DynamicResource SettingsBorderBrush}" BorderThickness="0,0,0,1"
+                Padding="24,14">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock x:Name="SectionTitle" Text="常规" Grid.Column="0" FontSize="20" FontWeight="Bold"
+                       VerticalAlignment="Center" />
+            <Button Grid.Column="1" Content="恢复默认" Padding="12,4" Click="OnRestoreDefaultsClick" />
+          </Grid>
+        </Border>
+
+        <ScrollViewer Grid.Row="1">
+          <StackPanel Margin="24,20" Spacing="18">
+
+            <StackPanel x:Name="GeneralSection" Spacing="18">
+              <Border Background="{DynamicResource SettingsCardBrush}" CornerRadius="8"
+                      BorderBrush="{DynamicResource SettingsBorderBrush}" BorderThickness="1" Padding="16">
+                <StackPanel Spacing="12">
+                  <TextBlock Text="界面主题" FontWeight="SemiBold" FontSize="14" />
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ToggleButton x:Name="DarkThemeOption" Classes="ThemeOption" Content="暗黑模式"
+                                  Click="OnDarkThemeClick" />
+                    <ToggleButton x:Name="SystemThemeOption" Classes="ThemeOption" Content="跟随系统"
+                                  Click="OnSystemThemeClick" />
+                    <ToggleButton x:Name="LightThemeOption" Classes="ThemeOption" Content="亮色模式"
+                                  Click="OnLightThemeClick" />
+                    <TextBlock x:Name="CurrentThemeText" VerticalAlignment="Center" Margin="8,0,0,0"
+                               Foreground="{DynamicResource SettingsSubtleBrush}" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+
+            <StackPanel x:Name="AboutSection" IsVisible="False" Spacing="18">
+              <Border Background="{DynamicResource SettingsCardBrush}" CornerRadius="8"
+                      BorderBrush="{DynamicResource SettingsBorderBrush}" BorderThickness="1">
+                <StackPanel>
+                  <Grid ColumnDefinitions="Auto,*,Auto" Margin="16" ColumnSpacing="14">
+                    <Image Grid.Column="0" Source="/Assets/SerialX-Logo.ico" Width="40" Height="40"
+                           VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="SerialX" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" />
+                        <Border CornerRadius="4" Padding="6,2" Background="{DynamicResource SettingsNavActiveBrush}">
+                          <TextBlock x:Name="AboutVersion" Foreground="{DynamicResource SettingsSubtleBrush}"
+                                     FontSize="11" VerticalAlignment="Center" />
+                        </Border>
+                        <Border CornerRadius="4" Padding="6,2" Background="{DynamicResource SettingsNavActiveBrush}">
+                          <TextBlock x:Name="AboutBuild" Foreground="{DynamicResource SettingsSubtleBrush}"
+                                     FontSize="11" VerticalAlignment="Center" />
+                        </Border>
+                      </StackPanel>
+                      <TextBlock Text="跨平台串口 / 网络调试工作台" Foreground="{DynamicResource SettingsSubtleBrush}" />
+                    </StackPanel>
+                  </Grid>
+                  <Border BorderBrush="{DynamicResource SettingsBorderBrush}" BorderThickness="0,1,0,0" />
+                  <Button x:Name="RepoButton" Click="OnRepoClick" HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Stretch" Background="Transparent" BorderThickness="0"
+                          Padding="16,12">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                      <Path Grid.Column="0" Width="16" Height="16" Stretch="Uniform"
+                            Fill="{DynamicResource TitleBarForegroundBrush}"
+                            Data="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.399 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+                      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <TextBlock Text="GitHub 仓库" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock Text="github.com/iaoexl/SerialX" Foreground="{DynamicResource SettingsSubtleBrush}"
+                                   VerticalAlignment="Center" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="2" Text="›" Foreground="{DynamicResource SettingsSubtleBrush}"
+                                 VerticalAlignment="Center" />
+                    </Grid>
+                  </Button>
+                </StackPanel>
+              </Border>
+
+              <TextBlock Text="软件更新" FontWeight="SemiBold" FontSize="14" />
+              <Border Background="{DynamicResource SettingsCardBrush}" CornerRadius="8"
+                      BorderBrush="{DynamicResource SettingsBorderBrush}" BorderThickness="1">
+                <StackPanel Spacing="12" Margin="16">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <TextBlock Text="更新源" VerticalAlignment="Center" />
+                    <ComboBox x:Name="UpdateSource" Grid.Column="1" Width="140" SelectedIndex="0">
+                      <ComboBoxItem Content="GitHub" />
+                      <ComboBoxItem Content="CNB" />
+                    </ComboBox>
+                  </Grid>
+                  <Border BorderBrush="{DynamicResource SettingsBorderBrush}" BorderThickness="0,1,0,0" />
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <TextBlock x:Name="UpdateHint" VerticalAlignment="Center"
+                               Foreground="{DynamicResource SettingsSubtleBrush}" />
+                    <Button Grid.Column="1" Content="检查更新" Padding="12,4" Click="OnCheckUpdateClick" />
+                  </Grid>
+                </StackPanel>
+              </Border>
+
+              <Expander Header="许可证、合规与隐私说明">
+                <TextBlock Text="MIT + NO CLAUDE License (MITNC-1.0)，source-available，非 OSI 开源许可；随包分发的第三方组件沿用各自许可，内嵌 CPython 运行时采用 PSF License。"
+                           TextWrapping="Wrap" Foreground="{DynamicResource SettingsSubtleBrush}" />
+              </Expander>
+            </StackPanel>
+
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Grid>
+  </Grid>
+</Window>

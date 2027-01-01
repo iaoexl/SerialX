@@ -51,14 +51,14 @@ internal static class Program
 
     private static int PrintVersion()
     {
-        Console.WriteLine(Invariant($"{SerialXInfo.ProductName} {SerialXInfo.ContractVersion}"));
+        Console.WriteLine(Invariant($"{SerialXInfo.ProductName} {SerialXInfo.Version}"));
         return 0;
     }
 
     private static int PrintInfo()
     {
         Console.WriteLine(Invariant($"产品：{SerialXInfo.ProductName}"));
-        Console.WriteLine(Invariant($"契约版本：{SerialXInfo.ContractVersion}"));
+        Console.WriteLine(Invariant($"版本：{SerialXInfo.Version}"));
         Console.WriteLine(Invariant($"运行时可执行文件：{Environment.ProcessPath}"));
         Console.WriteLine(Invariant($"目标框架：{Environment.Version}"));
         Console.WriteLine("支持的传输：serial, tcp-client, tcp-server, udp, mqtt, virtual-loopback");
