@@ -1,4 +1,4 @@
-# 构建产物
+# 构建产物（artifacts 为本地打包目录，不入库；发布包由 CI Release 提供）
 bin/
 obj/
 [Dd]ebug/
@@ -34,6 +34,7 @@ logs/
 
 # 审计报告
 docs/audit/
+docs/plan/
 
 # 中间过程 ADR/提案（仅保留 ADR-0001 与 M2 验收流程）
 docs/adr/ADR-000[2-8]-*.md

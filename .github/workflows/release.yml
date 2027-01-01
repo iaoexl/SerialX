@@ -1,0 +1,95 @@
+name: Release
+
+# 当前版本 0.0.1；推送 v* tag（如 v0.0.1）触发构建并发布 GitHub Release。
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Build win-x64
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Fetch CPython 3.12.10 embeddable
+        shell: pwsh
+        run: pwsh scripts/fetch-python-runtime.ps1 -Force
+
+      - name: Verify
+        shell: pwsh
+        run: |
+          pwsh scripts/verify.ps1
+          dotnet test tests/SerialX.App.Tests -c Release --no-build
+
+      - name: Publish
+        shell: pwsh
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $out = "artifacts/release/SerialX-$tag-win-x64"
+          dotnet publish src/SerialX.App -c Release -r win-x64 --self-contained true -o $out
+          $zip = "artifacts/release/SerialX-$tag-win-x64.zip"
+          Compress-Archive -Path "$out/*" -DestinationPath $zip -Force
+          (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant() | Out-File "$zip.sha256" -Encoding ascii
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win-x64
+          path: artifacts/release/SerialX-*.zip*
+
+  build-linux:
+    name: Build linux-x64
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Verify
+        run: |
+          dotnet restore SerialX.sln
+          dotnet build SerialX.sln -c Release --no-restore -warnaserror
+          dotnet test tests/SerialX.Core.Tests --no-build -c Release
+          dotnet test tests/SerialX.Integration.Tests --no-build -c Release
+          dotnet test tests/SerialX.Arch.Tests --no-build -c Release
+          dotnet test tests/SerialX.App.Tests --no-build -c Release
+
+      - name: Publish
+        run: |
+          tag="$GITHUB_REF_NAME"
+          out="artifacts/release/SerialX-$tag-linux-x64"
+          dotnet publish src/SerialX.App -c Release -r linux-x64 --self-contained true -o "$out"
+          tar -czf "artifacts/release/SerialX-$tag-linux-x64.tar.gz" -C "$out" .
+          sha256sum "artifacts/release/SerialX-$tag-linux-x64.tar.gz" | awk '{print $1}' > "artifacts/release/SerialX-$tag-linux-x64.tar.gz.sha256"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-x64
+          path: artifacts/release/SerialX-*.tar.gz*
+
+  release:
+    name: Create GitHub Release
+    needs: [build-windows, build-linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: ${{ github.ref_name }}
+          generate_release_notes: true
+          prerelease: false
+          files: dist/*

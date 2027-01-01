@@ -9,8 +9,9 @@
   <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-10%20LTS-512BD4" alt=".NET 10 LTS"></a>
   <a href="https://avaloniaui.net/"><img src="https://img.shields.io/badge/Avalonia-12.2.1-orange" alt="Avalonia 12.2.1"></a>
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/CPython-3.12.10-blue" alt="CPython 3.12.10"></a>
-  <a href="contracts/VERSION"><img src="https://img.shields.io/badge/Contracts-1.0.0-green" alt="Contracts 1.0.0"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="MIT License"></a>
+  <a href="https://github.com/techtest/SerialX/releases"><img src="https://img.shields.io/badge/Version-0.0.1-blueviolet" alt="Version 0.0.1"></a>
+  <a href="contracts/VERSION"><img src="https://img.shields.io/badge/Contracts-1.0.1-green" alt="Contracts 1.0.1"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MITNC--1.0-yellow.svg" alt="MIT + NO CLAUDE License (MITNC-1.0)"></a>
 </p>
 
 ---
@@ -62,64 +63,16 @@
 ### 🏗️ 工程质量
 - 分层由 csproj 引用与 `SerialX.Arch.Tests` 双重保证；`SerialX.Core` 零 UI 依赖
 - 依赖版本在 `Directory.Packages.props` 精确锁定
-- 唯一验证入口 `scripts/verify.ps1` / `scripts/verify.sh`
-- 契约变更须 bump `contracts/VERSION` 并通过 `scripts/check-contracts.ps1`
+- 契约版本由 `contracts/VERSION` 唯一维护
 
 ---
 
-## 🚀 快速开始
+## 📥 获取
 
-### 前置条件
-| 工具 | 版本 |
-|---|---|
-| .NET SDK | 10.0.404（由 `global.json` 锁定，`rollForward: latestFeature`） |
-| 操作系统 | Windows 10+ / glibc 2.31+ / macOS 12+ |
-| PowerShell | Windows PowerShell 5.1+ 或 PowerShell 7+（运行 `scripts/verify.ps1`） |
+- Releases：[GitHub](https://github.com/iaoexl/SerialX/releases) · [CNB](https://cnb.cool/techtest/SerialX/-/releases)
+- 源码：`git clone https://github.com/iaoexl/SerialX.git` 或 `git clone https://cnb.cool/techtest/SerialX.git`
 
-### 获取与构建
-```powershell
-git clone https://cnb.cool/iaoexl/techtest/SerialX.git
-cd SerialX
-
-# 下载并解压 CPython 3.12.10 embeddable 到 python/runtime（不入库）
-pwsh scripts/fetch-python-runtime.ps1 -Force
-
-# 构建
-dotnet build SerialX.sln -c Release -warnaserror
-
-# 启动 GUI
-dotnet run --project src/SerialX.App -c Release
-```
-
-> `-Force` 仅在 `python/runtime` 只有占位文件时需要；脚本会校验下载包的 MD5（`fe8ef205f2e9c3ba44d0cf9954e1abd3`）并写出 `artifacts/preview/python-runtime-manifest.json`。
-
-### 无头 CLI
-```powershell
-# 版本与能力
-dotnet run --project src/SerialX.Cli -c Release -- --info
-
-# 抓包信息 / 导出
-dotnet run --project src/SerialX.Cli -c Release -- capture info tests/golden/sample.sxcap
-dotnet run --project src/SerialX.Cli -c Release -- capture convert tests/golden/sample.sxcap out.csv csv
-
-# 回放 / 执行用例
-dotnet run --project src/SerialX.Cli -c Release -- replay tests/golden/sample.sxcap
-dotnet run --project src/SerialX.Cli -c Release -- run tests/golden/cases/modbus_basic.yaml
-```
-
-### 一键验证
-```powershell
-# format → build(warnaserror) → Core.Tests → Integration.Tests → Arch.Tests → 契约检查
-pwsh scripts/verify.ps1
-
-# App.Tests 不在 verify.ps1 内，需单独执行
-dotnet test tests/SerialX.App.Tests -c Release --no-build
-```
-
-### 预览包
-当前预览包位于 `artifacts/preview/`：
-- `win-x64-main-v6` —— 基于合并后的 `main` 构建，自包含、内嵌 CPython 3.12.10，含 `manifest.json` 与 SHA256 校验记录。
-- 预览目录为免安装 zip 形态，未签名、无安装包；正式安装包/签名/公证仍属后续阶段。
+> `artifacts/` 为本地构建产物目录，不纳入 Git 仓库；发布包统一由 Releases 提供。
 
 ---
 
@@ -151,8 +104,8 @@ UI 侧 16 ms 定时器批量 Drain 后一次渲染；积压时只丢显示副本
 ## 📂 项目结构
 ```
 serialx/
-├─ SerialX.sln                       解决方案（verify 使用）
-├─ Directory.Build.props             统一 net10.0 / C# 14 / Nullable / TreatWarningsAsErrors
+├─ SerialX.sln                       解决方案
+├─ Directory.Build.props             统一版本 0.0.1 / net10.0 / C# 14 / Nullable / TreatWarningsAsErrors
 ├─ Directory.Packages.props          中央包版本锁定
 ├─ global.json                       .NET SDK + Microsoft.Testing.Platform
 ├─ contracts/                        proto / capture-spec / schemas / VERSION
@@ -170,8 +123,9 @@ serialx/
 │  ├─ SerialX.App.Tests/              视图模型/UI 行为
 │  ├─ SerialX.Arch.Tests/             分层规则
 │  └─ golden/                        报文 / 抓包 / 脚本 / YAML 样本
-├─ scripts/                          verify.* / check-contracts.* / fetch-python-runtime.ps1
-└─ artifacts/preview/                本地预览包与 manifest
+├─ scripts/                          校验与辅助脚本
+├─ .github/workflows/release.yml     GitHub Releases 构建流水线
+└─ .cnb.yml                          CNB Releases 构建流水线
 ```
 
 ---
@@ -195,27 +149,17 @@ serialx/
 
 ---
 
-## 📖 文档
-| 文档 | 内容 |
-|---|---|
-| [`contracts/`](contracts/) | 契约、`capture-spec.md`、JSON Schema、`VERSION` |
-
----
-
 ## 🤝 贡献
-1. `pwsh scripts/verify.ps1` 全绿，并在 PR 描述中贴完整输出。
-2. 提交信息格式：`<type>(<task-id>)[<tool>]: <50 字以内描述>`。
-
-> 契约变更只能由架构负责人执行并 bump `contracts/VERSION`；不确定时先查 `contracts/`，仍无结论则提 issue 给维护者，不要猜。
+1. 提交信息格式：`<type>(<task-id>)[<tool>]: <50 字以内描述>`。
+2. 契约变更只能由架构负责人执行并 bump `contracts/VERSION`；不确定时先查 `contracts/`，仍无结论则提 issue 给维护者，不要猜。
 
 ---
 
 ## 📝 许可证
-[SerialX 采用 MIT License](LICENSE)。仓库自身代码与文档按 MIT 授权；随包分发的第三方组件（.NET / Avalonia / ScottPlot / MQTTnet / Serilog / CommunityToolkit.Mvvm 等）沿用各自许可，内嵌 CPython 运行时采用 PSF License，其许可证文本随运行时目录分发。
+[SerialX 采用 MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)（SPDX: `LicenseRef-MITNC-1.0`，source-available，非 OSI 开源许可）。仓库自身代码与文档按 MITNC-1.0 授权，排除条款见 `LICENSE` 第 2 节；随包分发的第三方组件（.NET / Avalonia / ScottPlot / MQTTnet / Serilog / CommunityToolkit.Mvvm 等）沿用各自许可，内嵌 CPython 运行时采用 PSF License，其许可证文本随运行时目录分发。
 
-<!-- 项目主页与镜像入口见 SPONSOR.md 与各托管平台仓库设置。 -->
+---
 
-<!--
 ## 你可以在这些地方找到我 (Find Me Here)
 
 <p align="center">
@@ -239,7 +183,8 @@ serialx/
   </a>
 </p>
 
+---
+
 ## 支持这个项目（Support This Project）
 
 如果这个项目对你有帮助，欢迎[赞助支持](SPONSOR.md)。
--->
