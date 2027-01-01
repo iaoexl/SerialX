@@ -13,7 +13,14 @@ $:
           script: dotnet build SerialX.sln -c Release --no-restore -warnaserror
 
         - name: test-core
-          script: dotnet test tests/SerialX.Core.Tests --no-build -c Release
+          script: |
+            set -o pipefail
+            dotnet test tests/SerialX.Core.Tests --no-build -c Release 2>&1 | tee test-core.log || {
+              grep -E "failed |Failed |Error Message|Assert\.|Exception|失败|error " test-core.log | head -25 | while IFS= read -r line; do
+                echo "::error::$line"
+              done
+              exit 1
+            }
 
         - name: test-integration
           script: dotnet test tests/SerialX.Integration.Tests --no-build -c Release
