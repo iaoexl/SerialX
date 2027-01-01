@@ -14,8 +14,7 @@ $:
           script: dotnet build SerialX.sln -c Release --no-restore -warnaserror
 
         - name: test-core
-          allowFailure: true
-          script: dotnet test tests/SerialX.Core.Tests --no-build -c Release 2>&1 | tee test-core.log
+          script: dotnet test tests/SerialX.Core.Tests --no-build -c Release
 
         - name: test-integration
           script: dotnet test tests/SerialX.Integration.Tests --no-build -c Release
@@ -70,4 +69,3 @@ $:
               - dist/*.tar.gz
               - dist/*.zip
               - dist/*.sha256
-              - test-core.log

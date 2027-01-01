@@ -115,14 +115,21 @@ public sealed class UdpTransportTests : IAsyncDisposable
                 var buffer = new byte[256];
                 while (!recvCts.IsCancellationRequested && receivedData.Count < totalPackets)
                 {
-                    var n = await transportB.ReadAsync(buffer.AsMemory(), recvCts.Token);
-                    if (n > 0)
+                    try
                     {
-                        var id = BitConverter.ToInt32(buffer, 0);
-                        lock (receivedData)
+                        var n = await transportB.ReadAsync(buffer.AsMemory(), recvCts.Token);
+                        if (n > 0)
                         {
-                            receivedData.Add(id);
+                            var id = BitConverter.ToInt32(buffer, 0);
+                            lock (receivedData)
+                            {
+                                receivedData.Add(id);
+                            }
                         }
+                    }
+                    catch (TransportTimeoutException)
+                    {
+                        // 单次读超时不代表失败：UDP 允许丢包/延迟，继续接收直到收齐或外层总超时。
                     }
                 }
             }
@@ -139,6 +146,9 @@ public sealed class UdpTransportTests : IAsyncDisposable
         {
             var data = BitConverter.GetBytes(i);
             await transportA.WriteAsync(data.AsMemory());
+            // 容器 UDP 接收缓冲较小，连续突发发送会溢出丢包；按批让出以平稳发送。
+            if (i % 50 == 49)
+                await Task.Delay(1, recvCts.Token);
         }
 
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
