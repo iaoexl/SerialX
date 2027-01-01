@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Styling;
+using SerialX.App.Services;
 
 namespace SerialX.App.Views;
 
@@ -15,7 +16,7 @@ public partial class SettingsWindow : Window
         App.ThemeChanged += UpdateThemeSelection;
         AboutVersion.Text = $"版本 {BuildStamp.Version}";
         AboutBuild.Text = $"构建 {BuildStamp.Commit} · {BuildStamp.Date}";
-        UpdateHint.Text = $"当前版本 {BuildStamp.Version}";
+        UpdateHint.Text = $"当前版本 {BuildStamp.Version}　点击「检查更新」获取远端版本";
         UpdateThemeSelection();
         ShowGeneral();
     }
@@ -84,12 +85,31 @@ public partial class SettingsWindow : Window
 
     private void OnRepoClick(object? sender, RoutedEventArgs e) => OpenUrl("https://github.com/iaoexl/SerialX");
 
-    private void OnCheckUpdateClick(object? sender, RoutedEventArgs e)
+    private async void OnCheckUpdateClick(object? sender, RoutedEventArgs e)
     {
-        var url = UpdateSource.SelectedIndex == 1
-            ? "https://cnb.cool/iaoexl/techtest/SerialX/-/releases"
-            : "https://github.com/iaoexl/SerialX/releases";
-        OpenUrl(url);
+        if (sender is Button button)
+            button.IsEnabled = false;
+        UpdateHint.Text = "正在检查远端版本…";
+
+        var source = UpdateSource.SelectedIndex == 1 ? UpdateFeed.Cnb : UpdateFeed.GitHub;
+        var result = await UpdateService.CheckAsync(source);
+
+        if (result.Error is not null)
+        {
+            UpdateHint.Text = $"{result.Error}，可手动打开发布页核对";
+        }
+        else if (result.IsNewerThan(BuildStamp.Version))
+        {
+            UpdateHint.Text = $"发现新版本 {result.Version}，已打开发布页";
+            OpenUrl(UpdateService.ReleaseUrl(source));
+        }
+        else
+        {
+            UpdateHint.Text = $"当前已是最新版本 {BuildStamp.Version}";
+        }
+
+        if (sender is Button b)
+            b.IsEnabled = true;
     }
 
     private static void OpenUrl(string url) =>

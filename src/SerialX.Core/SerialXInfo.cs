@@ -7,7 +7,7 @@ public static class SerialXInfo
     public const string ProductName = "SerialX";
 
     /// <summary>
-    /// 产品版本，取自程序集版本（由 <c>Directory.Build.props</c> 的 <c>Version</c> 唯一维护，当前 0.0.3）。
+    /// 产品版本，取自程序集版本（由 <c>Directory.Build.props</c> 的 <c>Version</c> 唯一维护，当前 0.0.4）。
     /// </summary>
     public static string Version =>
         typeof(SerialXInfo).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
