@@ -140,7 +140,7 @@ serialx/
 | 串口 | System.IO.Ports | `10.0.15` |
 | MQTT | MQTTnet | `5.2.0.1603` |
 | DI / 日志 | Microsoft.Extensions.DependencyInjection / Logging + Serilog | `10.0.15` / `4.4.1` |
-| YAML | YamlDotNet | `16.3.0` |
+| YAML | YamlDotNet | `18.1.2` |
 | JSON | System.Text.Json（source generator） | 随 .NET 10 |
 | 脚本 | CPython embeddable | `3.12.10` |
 | 测试 | xUnit v3 + Microsoft.Testing.Platform | `4.0.3` |
