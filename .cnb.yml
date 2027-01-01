@@ -62,3 +62,11 @@ $:
             attachments:
               - dist/*.tar.gz
               - dist/*.sha256
+      failStages:
+        - name: diag
+          image: cnbcool/attachments:latest
+          settings:
+            type: UPLOAD
+            commit: ${CNB_COMMIT}
+            attachments:
+              - test-core.log
