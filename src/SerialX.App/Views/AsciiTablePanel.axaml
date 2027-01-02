@@ -10,7 +10,7 @@
       <TextBlock Text="筛选" VerticalAlignment="Center" />
       <TextBox Text="{Binding Filter}" Width="160" />
       <Button Content="应用" Click="OnApplyFilter" />
-      <TextBlock Text="{Binding StatusMessage}" FontSize="12" Foreground="#888" VerticalAlignment="Center" />
+      <TextBlock Text="{Binding StatusMessage}" FontSize="12" Foreground="{DynamicResource SettingsSubtleBrush}" VerticalAlignment="Center" />
     </StackPanel>
 
     <Border Grid.Row="1" Padding="6,4" CornerRadius="4" Background="#1A808080">

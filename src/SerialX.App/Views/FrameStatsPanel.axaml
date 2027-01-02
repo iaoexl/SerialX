@@ -13,7 +13,7 @@
       <Button Content="全部" Command="{Binding ClearCommand}" />
     </StackPanel>
 
-    <TextBlock Grid.Row="1" Text="{Binding StatusMessage}" FontSize="12" Foreground="#888" />
+    <TextBlock Grid.Row="1" Text="{Binding StatusMessage}" FontSize="12" Foreground="{DynamicResource SettingsSubtleBrush}" />
 
     <TextBlock Grid.Row="2" Text="帧长分布" FontSize="12" FontWeight="SemiBold" />
     <ScottPlot:AvaPlot Grid.Row="3" x:Name="LengthPlot" Height="180" />
@@ -21,7 +21,7 @@
     <TextBlock Grid.Row="4" Text="帧间隔分布（ms）" FontSize="12" FontWeight="SemiBold" />
     <ScottPlot:AvaPlot Grid.Row="5" x:Name="DeltaPlot" Height="180" />
 
-    <TextBlock Grid.Row="6" FontSize="12" Foreground="#888"
+    <TextBlock Grid.Row="6" FontSize="12" Foreground="{DynamicResource SettingsSubtleBrush}"
                Text="{Binding TotalFrames, StringFormat='总帧数 {0}'}" />
 
   </Grid>

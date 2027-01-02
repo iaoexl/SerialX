@@ -16,6 +16,10 @@
           <SolidColorBrush x:Key="SettingsBorderBrush" Color="#FFDCDCE4" />
           <SolidColorBrush x:Key="SettingsSubtleBrush" Color="#FF60606C" />
           <SolidColorBrush x:Key="SettingsNavActiveBrush" Color="#FFE5E5EE" />
+          <SolidColorBrush x:Key="ErrorForegroundBrush" Color="#FFC62828" />
+          <SolidColorBrush x:Key="HintBackgroundBrush" Color="#FFFFF9C4" />
+          <SolidColorBrush x:Key="HintBorderBrush" Color="#FFD8C58A" />
+          <SolidColorBrush x:Key="HintForegroundBrush" Color="#FF5C4813" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
           <SolidColorBrush x:Key="TitleBarBackgroundBrush" Color="#FF17171C" />
@@ -27,6 +31,10 @@
           <SolidColorBrush x:Key="SettingsBorderBrush" Color="#FF3A3A46" />
           <SolidColorBrush x:Key="SettingsSubtleBrush" Color="#FF90909C" />
           <SolidColorBrush x:Key="SettingsNavActiveBrush" Color="#FF33333F" />
+          <SolidColorBrush x:Key="ErrorForegroundBrush" Color="#FFFF8A80" />
+          <SolidColorBrush x:Key="HintBackgroundBrush" Color="#FF3A3318" />
+          <SolidColorBrush x:Key="HintBorderBrush" Color="#FF6B5B2E" />
+          <SolidColorBrush x:Key="HintForegroundBrush" Color="#FFFFF3B0" />
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
     </ResourceDictionary>

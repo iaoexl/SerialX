@@ -34,7 +34,7 @@
       <TextBlock Text="结果（十进制）" FontSize="12" />
       <TextBox Text="{Binding OutputDecimal}" IsReadOnly="True" />
 
-      <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="12" Foreground="#E81123" />
+      <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource ErrorForegroundBrush}" />
 
     </StackPanel>
   </ScrollViewer>

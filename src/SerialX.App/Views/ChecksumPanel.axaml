@@ -14,7 +14,7 @@
         <Button Grid.Column="0" Content="计算" Command="{Binding CalculateCommand}" />
         <Button Grid.Column="1" Content="复制全部结果" Click="OnCopyResult" Tag="all" Margin="6,0,0,0" />
       </Grid>
-      <TextBlock Text="{Binding ErrorMessage}" TextWrapping="Wrap" FontSize="12" Foreground="#C62828" />
+      <TextBlock Text="{Binding ErrorMessage}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource ErrorForegroundBrush}" />
 
       <TextBlock Text="CRC16-Modbus" FontSize="12" />
       <Grid ColumnDefinitions="*,Auto">

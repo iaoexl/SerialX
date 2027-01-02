@@ -40,7 +40,7 @@
         <Button Grid.Column="3" Content="发送并校验" Command="{Binding SendCommand}" Margin="6,0,0,0" />
       </Grid>
 
-      <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="12" Foreground="#888" />
+      <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource SettingsSubtleBrush}" />
       <TextBlock Text="{Binding RequestHex, StringFormat='请求 {0}'}" TextWrapping="Wrap"
                  FontFamily="Consolas,Monospace" FontSize="12" />
       <TextBlock Text="{Binding ResponseHex, StringFormat='响应 {0}'}" TextWrapping="Wrap"
@@ -48,7 +48,7 @@
       <TextBlock Text="{Binding ValidationStatus, StringFormat='校验 {0}'}" FontSize="12" />
       <TextBlock Text="{Binding DataHex, StringFormat='数据 {0}'}" TextWrapping="Wrap"
                  FontFamily="Consolas,Monospace" FontSize="12" />
-      <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" FontSize="12" Foreground="#888" />
+      <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource SettingsSubtleBrush}" />
 
     </StackPanel>
   </ScrollViewer>

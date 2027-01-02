@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:SerialX.App.ViewModels"
+             xmlns:converters="using:Avalonia.Data.Converters"
              x:Class="SerialX.App.Views.TimelineView"
              x:DataType="vm:TimelineViewModel">
 
@@ -24,10 +25,8 @@
     <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
       <TextBlock Text="接收区设置" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" />
       <TextBlock Text="显示" VerticalAlignment="Center" />
-      <ComboBox SelectedIndex="{Binding IsAsciiDisplay}" Width="90">
-        <ComboBoxItem Content="HEX" />
-        <ComboBoxItem Content="ASCII" />
-      </ComboBox>
+      <ComboBox ItemsSource="{Binding ReceiveEncodings}" SelectedItem="{Binding ReceiveEncoding}" Width="100"
+                ToolTip.Tip="使用以下格式编码收到的 Payload" />
       <CheckBox Content="自动换行" IsChecked="{Binding AutoWrap}" />
       <Button Content="另存为文本" Click="OnExportText" />
       <Button Content="转向文件" Click="OnStartRedirect" IsVisible="{Binding !IsRedirecting}" />
@@ -37,7 +36,10 @@
     </StackPanel>
 
     <Border Grid.Row="2" Padding="10,6" CornerRadius="6" BorderThickness="1" BorderBrush="#33808080">
-      <TextBlock Text="{Binding StatusText}" FontSize="12" />
+      <StackPanel Spacing="2">
+        <TextBlock Text="{Binding StatusText}" FontSize="12" />
+        <TextBlock Text="{Binding LastExportMessage}" FontSize="12" IsVisible="{Binding LastExportMessage, Converter={x:Static converters:StringConverters.IsNotNullOrEmpty}}" />
+      </StackPanel>
     </Border>
 
     <Border Grid.Row="3" CornerRadius="6" BorderThickness="1" BorderBrush="#33808080" ClipToBounds="True">
@@ -50,7 +52,7 @@
             <TextBlock Grid.Column="3" Text="方向" FontWeight="SemiBold" />
             <TextBlock Grid.Column="4" Text="间隔" FontWeight="SemiBold" />
             <TextBlock Grid.Column="5" Text="字节" FontWeight="SemiBold" />
-            <TextBlock Grid.Column="6" Text="内容 (HEX)" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="6" Text="内容" FontWeight="SemiBold" />
           </Grid>
         </Border>
         <ListBox Grid.Row="1" x:Name="TimelineList"

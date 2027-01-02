@@ -17,7 +17,7 @@
       <Button Content="更新" Command="{Binding UpdateCommand}" />
       <Button Content="删除" Command="{Binding RemoveCommand}" />
       <Button Content="发送" Command="{Binding SendCommand}" />
-      <TextBlock Text="{Binding StatusMessage}" VerticalAlignment="Center" FontSize="12" Foreground="#888" />
+      <TextBlock Text="{Binding StatusMessage}" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource SettingsSubtleBrush}" />
     </WrapPanel>
 
     <ListBox Grid.Row="1" x:Name="CommandList" ItemsSource="{Binding Commands}"

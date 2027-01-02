@@ -42,6 +42,52 @@ public sealed class SessionTests
     }
 
     [Fact]
+    public async Task MessageBoundaryTransport_BypassesFramerAndEmitsEachReadImmediately()
+    {
+        var transport = new FakeTransport { PreserveMessageBoundary = true };
+        var session = new CoreSession(1, "mqtt", transport, new IdleFramer(gapMs: 10_000, maxFrame: 4096));
+        await session.OpenAsync(TestContext.Current.CancellationToken);
+
+        var frames = new ConcurrentQueue<Frame>();
+        using var subscription = session.OnFrame(frames.Enqueue);
+
+        transport.Emit(0x01, 0x02);
+        transport.Emit(0x03, 0x04, 0x05);
+        await WaitUntilAsync(() => frames.Count == 2, TestContext.Current.CancellationToken);
+
+        Assert.Equal(2, frames.Count);
+        Assert.Equal(new byte[][] { [0x01, 0x02], [0x03, 0x04, 0x05] },
+            frames.Select(f => f.Payload.ToArray()).ToArray());
+
+        await session.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task Pause_DropsIncomingFramesAndFreezesCapturedCount()
+    {
+        var transport = new FakeTransport();
+        var session = new CoreSession(1, "pause", transport, new FixedLengthFramer(3));
+        await session.OpenAsync(TestContext.Current.CancellationToken);
+
+        var frames = new ConcurrentQueue<Frame>();
+        using var subscription = session.OnFrame(frames.Enqueue);
+
+        session.IsPaused = true;
+        transport.Emit(0x01, 0x02, 0x03);
+        await Task.Delay(80, TestContext.Current.CancellationToken);
+
+        Assert.Empty(frames);
+        Assert.Equal(0, session.CapturedCount);
+
+        session.IsPaused = false;
+        transport.Emit(0x04, 0x05, 0x06);
+        await WaitUntilAsync(() => frames.Count == 1, TestContext.Current.CancellationToken);
+
+        Assert.Equal(1, session.CapturedCount);
+        await session.DisposeAsync();
+    }
+
+    [Fact]
     public async Task IdleFramer_EmitsFrameWithoutSecondRead()
     {
         var transport = new FakeTransport();
@@ -472,6 +518,8 @@ public sealed class SessionTests
         private int _disposeCount;
 
         public string Id => "fake://session";
+
+        public bool PreserveMessageBoundary { get; set; }
 
         public TransportStatus Status { get; private set; } =
             new(TransportState.Closed, "fake://session", null);

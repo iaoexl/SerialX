@@ -46,10 +46,12 @@
 
       <TextBox Text="{Binding GeneratedCommand}" IsReadOnly="True" TextWrapping="Wrap"
                FontFamily="Consolas,Monaco,monospace" />
-      <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="12" Foreground="#888" />
+      <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource SettingsSubtleBrush}" />
 
-      <Border Padding="8" CornerRadius="4" Background="#FFF9C4" BorderThickness="1" BorderBrush="#D8C58A">
-        <TextBlock Text="{Binding HelpText}" TextWrapping="Wrap" FontSize="12" />
+      <Border Padding="8" CornerRadius="4" Background="{DynamicResource HintBackgroundBrush}"
+              BorderThickness="1" BorderBrush="{DynamicResource HintBorderBrush}">
+        <TextBlock Text="{Binding HelpText}" TextWrapping="Wrap" FontSize="12"
+                   Foreground="{DynamicResource HintForegroundBrush}" />
       </Border>
 
     </StackPanel>

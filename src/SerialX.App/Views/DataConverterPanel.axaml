@@ -58,7 +58,7 @@
       <Button Content="转换" Command="{Binding ConvertTextEncodingCommand}" HorizontalAlignment="Stretch" />
       <TextBox Text="{Binding EncodingOutput}" IsReadOnly="True" />
 
-      <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="12" Foreground="#E81123" />
+      <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource ErrorForegroundBrush}" />
 
     </StackPanel>
   </ScrollViewer>

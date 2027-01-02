@@ -22,7 +22,7 @@ public sealed class SessionHandle
 
     public string Name { get; private set; }
 
-    public ConnectionKind Kind { get; }
+    public ConnectionKind Kind { get; private set; }
 
     public SessionConfigModel Config { get; private set; }
 
@@ -30,14 +30,20 @@ public sealed class SessionHandle
 
     public Session Session { get; private set; }
 
+    internal bool IsRegistered { get; set; }
+
     internal void ReplaceRuntime(SessionConfigModel config, ITransport transport, Session session)
     {
         Config = config;
         Transport = transport;
         Session = session;
         Name = config.Name;
+        Kind = config.Kind;
         Interlocked.Exchange(ref _txCount, 0);
     }
+
+    /// <summary>保存会话当前编辑中的配置副本（切换标签或运行时发布主题变更时使用）。</summary>
+    public void UpdateConfig(SessionConfigModel config) => Config = config;
 
     public TransportState State => Transport.Status.State;
 
@@ -84,6 +90,20 @@ public sealed class SessionManager : IAsyncDisposable
     /// <summary>会话状态、统计或收发发生变化，供 UI 侧刷新标签。</summary>
     public event EventHandler? SessionActivityChanged;
 
+    private bool _paused;
+
+    /// <summary>全局暂停数据采集：为 true 时所有会话的读循环丢弃新帧，RX 计数与显示一起冻结。</summary>
+    public bool IsPaused
+    {
+        get => _paused;
+        set
+        {
+            _paused = value;
+            foreach (SessionHandle handle in Sessions)
+                handle.Session.IsPaused = value;
+        }
+    }
+
     /// <summary>会话写出字节后发出的 TX 帧，供统一时间轴显示收发日志。</summary>
     public event Action<Frame>? FrameSent;
 
@@ -114,6 +134,41 @@ public sealed class SessionManager : IAsyncDisposable
         ActiveSessionChanged?.Invoke(this, id);
     }
 
+    /// <summary>创建一个未打开的占位会话标签，供启动默认标签与“➕”新增会话使用。</summary>
+    public SessionHandle CreateClosedSession(SessionConfigModel config)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        lock (_gate)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+        }
+
+        ushort id;
+        SessionHandle handle;
+        EventHandler<SessionStatsSnapshot> onStats;
+        EventHandler<Exception> onFault;
+        lock (_gate)
+        {
+            id = _nextId;
+            ITransport transport = config.BuildTransport(id);
+            Session session = new(id, config.Name, transport, config.BuildFramer()) { IsPaused = _paused };
+            handle = new SessionHandle(id, config.Name, config.Kind, config, transport, session);
+            onStats = (_, _) => SessionActivityChanged?.Invoke(this, EventArgs.Empty);
+            onFault = (_, _) => SessionActivityChanged?.Invoke(this, EventArgs.Empty);
+            session.StatsChanged += onStats;
+            session.Faulted += onFault;
+            _sessions.Add(id, handle);
+            _statsHandlers[id] = onStats;
+            _faultHandlers[id] = onFault;
+            _nextId = (ushort)(id + 1);
+        }
+
+        if (ActiveSessionId is null)
+            SetActiveSession(id);
+        SessionsChanged?.Invoke(this, EventArgs.Empty);
+        return handle;
+    }
+
     /// <summary>按配置创建并打开会话；只有成功后才提交编号并注册到时间轴。</summary>
     public async ValueTask<SessionHandle> CreateAsync(SessionConfigModel config, CancellationToken cancellationToken = default)
     {
@@ -134,7 +189,7 @@ public sealed class SessionManager : IAsyncDisposable
             // 失败路径不消耗编号，保证新进程首个成功会话编号为 1。
             ushort id = _nextId;
             ITransport transport = config.BuildTransport(id);
-            Session session = new(id, config.Name, transport, config.BuildFramer());
+            Session session = new(id, config.Name, transport, config.BuildFramer()) { IsPaused = _paused };
 
             try
             {
@@ -161,6 +216,7 @@ public sealed class SessionManager : IAsyncDisposable
             }
 
             _register(session);
+            handle.IsRegistered = true;
             if (ActiveSessionId is null)
                 SetActiveSession(id);
             SessionsChanged?.Invoke(this, EventArgs.Empty);
@@ -192,7 +248,11 @@ public sealed class SessionManager : IAsyncDisposable
         if (faultHandler is not null)
             handle.Session.Faulted -= faultHandler;
 
-        _unregister(handle.Session);
+        if (handle.IsRegistered)
+        {
+            handle.IsRegistered = false;
+            _unregister(handle.Session);
+        }
         await handle.Session.DisposeAsync().ConfigureAwait(false);
 
         if (ActiveSessionId == id)
@@ -217,6 +277,7 @@ public sealed class SessionManager : IAsyncDisposable
 
         ITransport transport = config.BuildTransport(id);
         Session session = new(id, config.Name, transport, config.BuildFramer());
+        session.IsPaused = _paused;
         try
         {
             await transport.OpenAsync(cancellationToken).ConfigureAwait(false);
@@ -240,6 +301,7 @@ public sealed class SessionManager : IAsyncDisposable
         }
 
         _register(session);
+        handle.IsRegistered = true;
         SetActiveSession(id);
         SessionsChanged?.Invoke(this, EventArgs.Empty);
         return handle;
@@ -275,7 +337,11 @@ public sealed class SessionManager : IAsyncDisposable
         if (faultHandler is not null)
             handle.Session.Faulted -= faultHandler;
 
-        _unregister(handle.Session);
+        if (handle.IsRegistered)
+        {
+            handle.IsRegistered = false;
+            _unregister(handle.Session);
+        }
         await handle.Session.DisposeAsync().ConfigureAwait(false);
         SessionsChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -287,6 +353,38 @@ public sealed class SessionManager : IAsyncDisposable
             return _sessions.GetValueOrDefault(id);
         }
     }
+
+    /// <summary>设置会话的 MQTT 发布主题，运行时立即生效并随会话配置保留。</summary>
+    public void SetPublishTopic(ushort id, string topic)
+    {
+        SessionHandle? handle = Find(id);
+        if (handle is null)
+            return;
+
+        handle.Config.MqttPublishTopic = topic;
+        if (handle.Transport is MqttTransport mqtt)
+            mqtt.PublishTopic = topic;
+    }
+
+    public string GetPublishTopic(ushort id) => Find(id) is { } handle
+        ? handle.Transport is MqttTransport mqtt ? mqtt.PublishTopic : handle.Config.MqttPublishTopic
+        : string.Empty;
+
+    /// <summary>设置会话的 MQTT 发布 QoS，运行时立即生效并随会话配置保留。</summary>
+    public void SetPublishQos(ushort id, int qos)
+    {
+        SessionHandle? handle = Find(id);
+        if (handle is null)
+            return;
+
+        handle.Config.MqttPublishQos = qos;
+        if (handle.Transport is MqttTransport mqtt)
+            mqtt.PublishQos = qos;
+    }
+
+    public int GetPublishQos(ushort id) => Find(id) is { } handle
+        ? handle.Transport is MqttTransport mqtt ? mqtt.PublishQos : handle.Config.MqttPublishQos ?? handle.Config.MqttQos
+        : 1;
 
     /// <summary>向指定会话写入字节；经 ITransport.WriteAsync，调用方不需阻塞 UI 线程。</summary>
     public async ValueTask<int> SendAsync(ushort id, ReadOnlyMemory<byte> data, CancellationToken cancellationToken = default)

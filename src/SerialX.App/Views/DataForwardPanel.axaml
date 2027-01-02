@@ -18,7 +18,7 @@
 
     <TextBlock FontSize="12" Text="{Binding ForwardedCount, StringFormat='正向字节 {0}'}" />
     <TextBlock FontSize="12" Text="{Binding ReverseCount, StringFormat='反向字节 {0}'}" />
-    <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="12" Foreground="#888" />
+    <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource SettingsSubtleBrush}" />
 
   </StackPanel>
 

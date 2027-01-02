@@ -11,7 +11,7 @@
       <TextBlock Text="间隔 ms" VerticalAlignment="Center" />
       <NumericUpDown Value="{Binding IntervalMs}" Minimum="0" Maximum="600000" Width="100" />
       <Button Content="开始 / 停止" Command="{Binding ToggleCommand}" />
-      <TextBlock Text="{Binding StatusMessage}" FontSize="12" Foreground="#888" VerticalAlignment="Center" />
+      <TextBlock Text="{Binding StatusMessage}" FontSize="12" Foreground="{DynamicResource SettingsSubtleBrush}" VerticalAlignment="Center" />
     </StackPanel>
 
     <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">

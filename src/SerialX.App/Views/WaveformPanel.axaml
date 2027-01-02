@@ -17,7 +17,7 @@
       <TextBlock Text="{Binding SampleCountDisplay, StringFormat='采样点 {0}'}" FontSize="12" />
       <TextBlock Text="{Binding RenderedPointCount, StringFormat='绘制点 {0}'}" FontSize="12" />
       <TextBlock Text="{Binding LastRefreshMs, StringFormat='刷新耗时 {0}'}" FontSize="12" />
-      <TextBlock Text="抽稀上限 2000 点/通道" FontSize="12" Foreground="#888" />
+      <TextBlock Text="抽稀上限 2000 点/通道" FontSize="12" Foreground="{DynamicResource SettingsSubtleBrush}" />
     </StackPanel>
   </Grid>
 

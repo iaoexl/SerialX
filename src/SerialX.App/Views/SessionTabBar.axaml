@@ -4,32 +4,54 @@
              x:Class="SerialX.App.Views.SessionTabBar"
              x:DataType="vm:SessionTabBarViewModel">
 
-  <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-    <ItemsControl ItemsSource="{Binding Tabs}">
-      <ItemsControl.ItemsPanel>
-        <ItemsPanelTemplate>
-          <StackPanel Orientation="Horizontal" Spacing="4" />
-        </ItemsPanelTemplate>
-      </ItemsControl.ItemsPanel>
-      <ItemsControl.ItemTemplate>
-        <DataTemplate DataType="vm:SessionTabViewModel">
-          <Border Padding="10,6" CornerRadius="6,6,0,0" BorderThickness="1" BorderBrush="#33808080"
-                  Background="{Binding TabBackground}" PointerPressed="OnTabPointerPressed"
-                  ToolTip.Tip="{Binding StatusText}">
-            <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" VerticalAlignment="Center">
-              <TextBlock Grid.Column="0" Text="{Binding KindIcon}" FontWeight="Bold" />
-              <TextBlock Grid.Column="1" Text="{Binding DisplayText}" MinWidth="80" />
-              <Ellipse Grid.Column="2" Width="8" Height="8" Fill="{Binding StateColor}" />
-              <TextBlock Grid.Column="3" FontSize="12" Foreground="#888"
-                         Text="{Binding RxCount, StringFormat='RX {0}'}" />
-              <Button Grid.Column="4" Content="×" Padding="4,0" FontSize="14"
-                      Command="{Binding $parent[ItemsControl].((vm:SessionTabBarViewModel)DataContext).CloseCommand}"
-                      CommandParameter="{Binding}" />
-            </Grid>
-          </Border>
-        </DataTemplate>
-      </ItemsControl.ItemTemplate>
-    </ItemsControl>
-  </ScrollViewer>
+  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+    <ScrollViewer x:Name="TabsScrollViewer" Grid.Column="0"
+                  HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled"
+                  ScrollChanged="OnTabsScrollChanged">
+      <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Stretch">
+        <ItemsControl ItemsSource="{Binding Tabs}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" Spacing="4" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:SessionTabViewModel">
+              <Border Padding="10,6" CornerRadius="6,6,0,0" BorderThickness="1" BorderBrush="#33808080"
+                      Background="{Binding TabBackground}" PointerPressed="OnTabPointerPressed"
+                      ToolTip.Tip="{Binding StatusText}">
+                <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" VerticalAlignment="Center">
+                  <TextBlock Grid.Column="0" Text="{Binding KindIcon}" FontWeight="Bold" />
+                  <TextBlock Grid.Column="1" Text="{Binding DisplayText}" MinWidth="80" />
+                  <Ellipse Grid.Column="2" Width="8" Height="8" Fill="{Binding StateColor}" />
+                  <TextBlock Grid.Column="3" FontSize="12" Foreground="{DynamicResource SettingsSubtleBrush}"
+                             Text="{Binding RxCount, StringFormat='RX {0}'}" />
+                  <Button Grid.Column="4" Content="×" Padding="4,0" FontSize="14"
+                          Command="{Binding $parent[ItemsControl].((vm:SessionTabBarViewModel)DataContext).CloseCommand}"
+                          CommandParameter="{Binding}" />
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Button Content="+" Padding="4,0" FontSize="14" VerticalAlignment="Center"
+                Command="{Binding AddSessionCommand}" ToolTip.Tip="新增会话" />
+      </StackPanel>
+    </ScrollViewer>
+
+    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+      <Button x:Name="ScrollLeftButton" Width="26" Height="26" Padding="0"
+              HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+              IsEnabled="False" Click="OnScrollLeftClick" ToolTip.Tip="向左切换会话">
+        <TextBlock Text="◀" FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </Button>
+      <Button x:Name="ScrollRightButton" Width="26" Height="26" Padding="0"
+              HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+              IsEnabled="False" Click="OnScrollRightClick" ToolTip.Tip="向右切换会话">
+        <TextBlock Text="▶" FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </Button>
+    </StackPanel>
+  </Grid>
 
 </UserControl>

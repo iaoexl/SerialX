@@ -10,7 +10,7 @@
       <TextBlock Text="会话过滤" VerticalAlignment="Center" />
       <ComboBox ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedFilter}" Width="90" />
       <Button Content="清空历史" Command="{Binding ClearCommand}" />
-      <TextBlock Text="{Binding StatusMessage}" FontSize="12" Foreground="#888" VerticalAlignment="Center" />
+      <TextBlock Text="{Binding StatusMessage}" FontSize="12" Foreground="{DynamicResource SettingsSubtleBrush}" VerticalAlignment="Center" />
     </StackPanel>
 
     <ListBox Grid.Row="1" ItemsSource="{Binding Entries}">

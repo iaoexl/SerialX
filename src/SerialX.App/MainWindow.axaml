@@ -2,6 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:SerialX.App.ViewModels"
         xmlns:views="using:SerialX.App.Views"
+        xmlns:converters="using:Avalonia.Data.Converters"
         x:Class="SerialX.App.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="{Binding Title}"
@@ -114,7 +115,16 @@
       </Grid>
 
       <Border Grid.Row="2" Padding="8,5" CornerRadius="6" BorderThickness="1" BorderBrush="#33808080">
-        <TextBlock Text="{Binding StatusText}" FontSize="12" />
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Grid.Column="0" Text="{Binding StatusText}" FontSize="12" VerticalAlignment="Center" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6"
+                      IsVisible="{Binding UpdateNotice, Converter={x:Static converters:StringConverters.IsNotNullOrEmpty}}">
+            <Button Content="{Binding UpdateNotice}" FontSize="12" Padding="8,2"
+                    Command="{Binding OpenUpdateReleaseCommand}" />
+            <Button Content="×" FontSize="12" Padding="6,2"
+                    Command="{Binding DismissUpdateNoticeCommand}" ToolTip.Tip="忽略此版本" />
+          </StackPanel>
+        </Grid>
       </Border>
 
     </Grid>

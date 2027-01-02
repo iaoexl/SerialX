@@ -1,6 +1,8 @@
 using System.Buffers;
 using System.Threading.Channels;
 using MQTTnet;
+using MQTTnet.Diagnostics.Logger;
+using MQTTnet.Protocol;
 
 namespace SerialX.Core.Transport;
 
@@ -11,7 +13,7 @@ namespace SerialX.Core.Transport;
 public sealed class MqttTransport : ITransport
 {
     private readonly MqttTransportOptions _options;
-    private readonly MqttClientFactory _factory = new();
+    private readonly MqttClientFactory _factory = new(new MqttNetNullLogger(), new LenientMqttClientAdapterFactory());
     private readonly object _gate = new();
     private Channel<byte[]> _inbound = CreateInboundChannel();
 
@@ -22,12 +24,36 @@ public sealed class MqttTransport : ITransport
     private string? _lastError;
     private byte[]? _pending;
     private int _offset;
+    private string? _lastReceivedTopic;
+    private string _publishTopic;
+    private int _publishQos;
     private bool _disposed;
 
     public MqttTransport(MqttTransportOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
         _options = options;
+        _publishTopic = options.PublishTopic;
+        _publishQos = (int)options.QualityOfService;
+    }
+
+    /// <summary>当前发布主题；发送模块可在运行时按会话修改，无需重建连接。</summary>
+    public string PublishTopic
+    {
+        get => Volatile.Read(ref _publishTopic);
+        set => Volatile.Write(ref _publishTopic, value ?? string.Empty);
+    }
+
+    /// <summary>当前发布 QoS（0/1/2）；发送模块可在运行时按会话修改，无需重建连接。</summary>
+    public int PublishQos
+    {
+        get => Volatile.Read(ref _publishQos);
+        set
+        {
+            if (value is < 0 or > 2)
+                throw new ArgumentOutOfRangeException(nameof(value), "MQTT QoS 只能是 0、1 或 2。");
+            Volatile.Write(ref _publishQos, value);
+        }
     }
 
     private static Channel<byte[]> CreateInboundChannel() => Channel.CreateUnbounded<byte[]>(
@@ -38,7 +64,10 @@ public sealed class MqttTransport : ITransport
             AllowSynchronousContinuations = false,
         });
 
-    public string Id => $"mqtt://{_options.Host}:{_options.Port}/{_options.SubscribeTopic}";
+    public string Id => $"{_options.ServerType.Scheme()}{_options.Host}:{_options.Port}/{(string.IsNullOrWhiteSpace(_options.SubscribeTopic) ? "(无订阅)" : _options.SubscribeTopic)}";
+
+    /// <summary>每条 MQTT 消息天然是一帧，绕过空闲分帧器，避免延迟与粘包。</summary>
+    public bool PreserveMessageBoundary => true;
 
     public TransportStatus Status
     {
@@ -46,7 +75,10 @@ public sealed class MqttTransport : ITransport
         {
             lock (_gate)
             {
-                return new TransportStatus(_state, _options.BuildDescription(), _lastError);
+                string description = _options.BuildDescription();
+                if (_lastReceivedTopic is { } topic)
+                    description += $" lastTopic={topic}";
+                return new TransportStatus(_state, description, _lastError);
             }
         }
     }
@@ -66,6 +98,7 @@ public sealed class MqttTransport : ITransport
             _inbound = CreateInboundChannel();
             _pending = null;
             _offset = 0;
+            _lastReceivedTopic = null;
             _lifetimeCts?.Dispose();
             _lifetimeCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         }
@@ -77,22 +110,10 @@ public sealed class MqttTransport : ITransport
             client.ApplicationMessageReceivedAsync += OnMessageReceived;
             client.DisconnectedAsync += OnDisconnected;
 
-            var builder = new MqttClientOptionsBuilder()
-                .WithTcpServer(_options.Host, _options.Port)
-                .WithClientId(string.IsNullOrWhiteSpace(_options.ClientId) ? $"serialx-{Guid.NewGuid():N}" : _options.ClientId);
-            if (!string.IsNullOrWhiteSpace(_options.UserName))
-                builder.WithCredentials(_options.UserName, _options.Password);
-
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             timeout.CancelAfter(_options.ConnectTimeoutMs);
-            await client.ConnectAsync(builder.Build(), timeout.Token).ConfigureAwait(false);
-
-            MqttClientSubscribeOptions subscribe = _factory.CreateSubscribeOptionsBuilder()
-                .WithTopicFilter(filter => filter
-                    .WithTopic(_options.SubscribeTopic)
-                    .WithQualityOfServiceLevel(_options.QualityOfService))
-                .Build();
-            await client.SubscribeAsync(subscribe, cancellationToken).ConfigureAwait(false);
+            await client.ConnectAsync(BuildClientOptions(), timeout.Token).ConfigureAwait(false);
+            await SubscribeIfConfiguredAsync(client, cancellationToken).ConfigureAwait(false);
 
             lock (_gate)
             {
@@ -148,11 +169,15 @@ public sealed class MqttTransport : ITransport
     public async ValueTask<int> WriteAsync(ReadOnlyMemory<byte> data, CancellationToken cancellationToken = default)
     {
         IMqttClient client = GetOpenClient();
+        string publishTopic = PublishTopic;
+        if (string.IsNullOrWhiteSpace(publishTopic))
+            throw new InvalidOperationException("MQTT 发布主题未配置，无法发送数据。");
+
         var message = new MqttApplicationMessage
         {
-            Topic = _options.PublishTopic,
+            Topic = publishTopic,
             PayloadSegment = new ArraySegment<byte>(data.ToArray()),
-            QualityOfServiceLevel = _options.QualityOfService,
+            QualityOfServiceLevel = (MqttQualityOfServiceLevel)PublishQos,
         };
 
         await client.PublishAsync(message, cancellationToken).ConfigureAwait(false);
@@ -178,6 +203,7 @@ public sealed class MqttTransport : ITransport
             _lastError = null;
             _pending = null;
             _offset = 0;
+            _lastReceivedTopic = null;
         }
 
         inbound.Writer.TryComplete();
@@ -211,6 +237,7 @@ public sealed class MqttTransport : ITransport
 
     private Task OnMessageReceived(MqttApplicationMessageReceivedEventArgs args)
     {
+        Volatile.Write(ref _lastReceivedTopic, args.ApplicationMessage.Topic);
         byte[] payload = args.ApplicationMessage.Payload.ToArray();
         _inbound.Writer.TryWrite(payload);
         return Task.CompletedTask;
@@ -263,22 +290,10 @@ public sealed class MqttTransport : ITransport
                     candidate.ApplicationMessageReceivedAsync += OnMessageReceived;
                     candidate.DisconnectedAsync += OnDisconnected;
 
-                    var builder = new MqttClientOptionsBuilder()
-                        .WithTcpServer(_options.Host, _options.Port)
-                        .WithClientId(string.IsNullOrWhiteSpace(_options.ClientId) ? $"serialx-{Guid.NewGuid():N}" : _options.ClientId);
-                    if (!string.IsNullOrWhiteSpace(_options.UserName))
-                        builder.WithCredentials(_options.UserName, _options.Password);
-
                     using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
                     timeout.CancelAfter(_options.ConnectTimeoutMs);
-                    await candidate.ConnectAsync(builder.Build(), timeout.Token).ConfigureAwait(false);
-
-                    MqttClientSubscribeOptions subscribe = _factory.CreateSubscribeOptionsBuilder()
-                        .WithTopicFilter(filter => filter
-                            .WithTopic(_options.SubscribeTopic)
-                            .WithQualityOfServiceLevel(_options.QualityOfService))
-                        .Build();
-                    await candidate.SubscribeAsync(subscribe, cancellationToken).ConfigureAwait(false);
+                    await candidate.ConnectAsync(BuildClientOptions(), timeout.Token).ConfigureAwait(false);
+                    await SubscribeIfConfiguredAsync(candidate, cancellationToken).ConfigureAwait(false);
 
                     lock (_gate)
                     {
@@ -329,6 +344,55 @@ public sealed class MqttTransport : ITransport
                 _reconnectTask = Task.CompletedTask;
             }
         }
+    }
+
+    private MqttClientOptions BuildClientOptions()
+    {
+        var builder = new MqttClientOptionsBuilder()
+            .WithClientId(string.IsNullOrWhiteSpace(_options.ClientId) ? $"serialx-{Guid.NewGuid():N}" : _options.ClientId)
+            .WithProtocolVersion(_options.ProtocolVersion);
+
+        switch (_options.ServerType)
+        {
+            case MqttServerType.Mqtts:
+                builder.WithTcpServer(_options.Host, _options.Port)
+                    .WithTlsOptions(tls => tls.UseTls(true));
+                break;
+
+            case MqttServerType.Ws:
+            case MqttServerType.Wss:
+                string scheme = _options.ServerType.WebSocketScheme();
+                string path = _options.WebSocketPath.StartsWith('/')
+                    ? _options.WebSocketPath
+                    : "/" + _options.WebSocketPath;
+                builder.WithWebSocketServer(ws => ws.WithUri($"{scheme}://{_options.Host}:{_options.Port}{path}"));
+                break;
+
+            default:
+                builder.WithTcpServer(_options.Host, _options.Port);
+                break;
+        }
+
+        if (!string.IsNullOrWhiteSpace(_options.UserName))
+            builder.WithCredentials(_options.UserName, _options.Password);
+
+        MqttClientOptions options = builder.Build();
+        if (_options.ServerType == MqttServerType.Wss && options.ChannelOptions is MqttClientWebSocketOptions wsOptions)
+            wsOptions.TlsOptions = new MqttClientTlsOptions { UseTls = true };
+        return options;
+    }
+
+    private async Task SubscribeIfConfiguredAsync(IMqttClient client, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(_options.SubscribeTopic))
+            return;
+
+        MqttClientSubscribeOptions subscribe = _factory.CreateSubscribeOptionsBuilder()
+            .WithTopicFilter(filter => filter
+                .WithTopic(_options.SubscribeTopic)
+                .WithQualityOfServiceLevel(_options.QualityOfService))
+            .Build();
+        await client.SubscribeAsync(subscribe, cancellationToken).ConfigureAwait(false);
     }
 
     private IMqttClient GetOpenClient()

@@ -1,17 +1,24 @@
+using MQTTnet.Formatter;
 using MQTTnet.Protocol;
 
 namespace SerialX.Core.Transport;
 
-/// <summary>MQTT 链路配置。写操作发布到 <see cref="PublishTopic"/>，读操作来自 <see cref="SubscribeTopic"/>。</summary>
+/// <summary>MQTT 链路配置。写操作发布到 <see cref="PublishTopic"/>，读操作来自 <see cref="SubscribeTopic"/>；两者均可留空。</summary>
 public sealed record MqttTransportOptions
 {
     public required string Host { get; init; }
 
     public int Port { get; init; } = 1883;
 
-    public required string PublishTopic { get; init; }
+    /// <summary>服务器类型：mqtt:// / mqtts:// / ws:// / wss://。</summary>
+    public MqttServerType ServerType { get; init; } = MqttServerType.Mqtt;
 
-    public required string SubscribeTopic { get; init; }
+    /// <summary>WebSocket 路径（仅 ws:// 与 wss:// 使用）。</summary>
+    public string WebSocketPath { get; init; } = "/";
+
+    public string PublishTopic { get; init; } = string.Empty;
+
+    public string SubscribeTopic { get; init; } = string.Empty;
 
     public string ClientId { get; init; } = string.Empty;
 
@@ -20,6 +27,12 @@ public sealed record MqttTransportOptions
     public string Password { get; init; } = string.Empty;
 
     public MqttQualityOfServiceLevel QualityOfService { get; init; } = MqttQualityOfServiceLevel.AtLeastOnce;
+
+    /// <summary>
+    /// 默认使用 MQTT 5.0，与 MQTTX 等主流客户端一致；对返回非法 Maximum QoS=2 的 broker，
+    /// <see cref="LenientMqttClientAdapterFactory"/> 会在 CONNACK 字节层归一化为 1，无需降级协议。
+    /// </summary>
+    public MqttProtocolVersion ProtocolVersion { get; init; } = MqttProtocolVersion.V500;
 
     public int ConnectTimeoutMs { get; init; } = 5_000;
 
@@ -32,15 +45,18 @@ public sealed record MqttTransportOptions
             throw new ArgumentException("MQTT Broker 地址不能为空。", nameof(Host));
         if (Port is < 1 or > 65535)
             throw new ArgumentOutOfRangeException(nameof(Port), "端口必须在 1..65535 之间。");
-        if (string.IsNullOrWhiteSpace(PublishTopic))
-            throw new ArgumentException("MQTT 发布主题不能为空。", nameof(PublishTopic));
-        if (string.IsNullOrWhiteSpace(SubscribeTopic))
-            throw new ArgumentException("MQTT 订阅主题不能为空。", nameof(SubscribeTopic));
+        if (ServerType.IsWebSocket() && string.IsNullOrWhiteSpace(WebSocketPath))
+            throw new ArgumentException("WebSocket 路径不能为空。", nameof(WebSocketPath));
         if (ConnectTimeoutMs <= 0)
             throw new ArgumentOutOfRangeException(nameof(ConnectTimeoutMs), "连接超时必须为正数。");
 
         Reconnect.Validate();
     }
 
-    internal string BuildDescription() => $"MQTT {Host}:{Port} pub={PublishTopic} sub={SubscribeTopic}";
+    internal string BuildDescription()
+    {
+        string pub = string.IsNullOrWhiteSpace(PublishTopic) ? "(未设置)" : PublishTopic;
+        string sub = string.IsNullOrWhiteSpace(SubscribeTopic) ? "(未设置)" : SubscribeTopic;
+        return $"MQTT {ServerType.Scheme()}{Host}:{Port} pub={pub} sub={sub}";
+    }
 }

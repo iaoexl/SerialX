@@ -6,7 +6,9 @@
 
   <Grid RowDefinitions="Auto,Auto,*" RowSpacing="6" Margin="8">
     <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-      <CheckBox Content="HEX" IsChecked="{Binding IsHex}" />
+      <TextBlock Text="编码" VerticalAlignment="Center" FontSize="12" />
+      <ComboBox ItemsSource="{Binding Encodings}" SelectedItem="{Binding Encoding}" MinWidth="110"
+                ToolTip.Tip="使用以下格式编码要发布的 Payload" />
       <CheckBox Content="发送后清空" IsChecked="{Binding ClearAfterSend}" />
       <CheckBox Content="附加位" IsChecked="{Binding AppendEnabled}" />
       <TextBox Text="{Binding AppendHex}" Width="60" IsEnabled="{Binding AppendEnabled}" ToolTip.Tip="附加字节 HEX，例如 0D" />
@@ -16,7 +18,7 @@
       <NumericUpDown Value="{Binding LoopPeriodMs}" Minimum="10" Maximum="600000" Width="100" />
       <Button Content="发送" Command="{Binding SendOnceCommand}" />
       <Button Content="循环 / 停止" Command="{Binding ToggleLoopCommand}" />
-      <TextBlock Text="{Binding StatusMessage}" FontSize="12" Foreground="#888" VerticalAlignment="Center" />
+      <TextBlock Text="{Binding StatusMessage}" FontSize="12" Foreground="{DynamicResource SettingsSubtleBrush}" VerticalAlignment="Center" />
     </StackPanel>
 
     <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
@@ -27,9 +29,16 @@
       <Button Content="发送文件" Click="OnSendFile" IsEnabled="{Binding IsFileLoaded}" IsVisible="{Binding !IsSendingFile}" />
       <Button Content="停止文件发送" Command="{Binding StopFileSendCommand}" IsVisible="{Binding IsSendingFile}" />
       <Button Content="清除输入" Command="{Binding ClearInputCommand}" />
+      <TextBlock Text="发布主题（可留空）" VerticalAlignment="Center" FontSize="12" IsVisible="{Binding IsMqttTarget}" />
+      <TextBox Text="{Binding MqttPublishTopic}" MinWidth="180" IsVisible="{Binding IsMqttTarget}" />
+      <TextBlock Text="QoS" VerticalAlignment="Center" FontSize="12" IsVisible="{Binding IsMqttTarget}" />
+      <ComboBox ItemsSource="{Binding MqttQosValues}" SelectedItem="{Binding SelectedMqttQosOption}"
+                MinWidth="110" IsVisible="{Binding IsMqttTarget}"
+                ToolTip.Tip="MQTT 发布消息的 QoS 等级" />
     </StackPanel>
 
     <TextBox Grid.Row="2" Text="{Binding Input}" AcceptsReturn="True" IsReadOnly="{Binding IsFileLoaded}"
+             MinHeight="72" VerticalContentAlignment="Top"
              FontFamily="Consolas,Monaco,monospace" />
   </Grid>
 

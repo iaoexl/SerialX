@@ -1,7 +1,13 @@
+using System.Collections.Specialized;
+using System.Globalization;
+using System.Text;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 using SerialX.App.Models;
 using SerialX.App.ViewModels;
 
@@ -9,12 +15,97 @@ namespace SerialX.App.Views;
 
 public partial class TimelineView : UserControl
 {
+    private NotifyCollectionChangedEventHandler? _rowsChangedHandler;
+    private ScrollViewer? _listScrollViewer;
+    private bool _scrollPending;
+    private bool _scrolling;
+    private bool _scrollHooked;
+    private bool _stickToBottom = true;
+
     public TimelineView()
     {
         InitializeComponent();
+        DataContextChanged += OnDataContextChanged;
+        TimelineList.LayoutUpdated += (_, _) => ScrollToBottomIfFollowing();
+        AddHandler(PointerWheelChangedEvent, OnListWheel, RoutingStrategies.Tunnel);
+    }
+
+    private void OnListWheel(object? sender, PointerWheelEventArgs e)
+    {
+        // 向上滚轮表示查看历史，暂停跟随；向下滚轮恢复跟随。
+        if (e.Delta.Y > 0)
+            _stickToBottom = false;
+        else if (e.Delta.Y < 0)
+            _stickToBottom = true;
+    }
+
+    private void OnListScrollChanged(object? sender, ScrollChangedEventArgs e)
+    {
+        // 虚拟化列表实现更靠后的行后会增大 Extent；在此补齐滚动直至真正到底。
+        if (_stickToBottom && !_scrolling)
+            ScrollToBottomIfFollowing();
+    }
+
+    private void ScrollToBottomIfFollowing()
+    {
+        if (!_stickToBottom || _scrolling || ViewModel is not { Rows.Count: > 0 })
+            return;
+
+        _listScrollViewer ??= TimelineList.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault();
+        ScrollViewer? sv = _listScrollViewer;
+        if (sv is null)
+            return;
+
+        if (!_scrollHooked)
+        {
+            sv.ScrollChanged += OnListScrollChanged;
+            _scrollHooked = true;
+        }
+
+        _scrolling = true;
+        try
+        {
+            sv.ScrollToEnd();
+        }
+        finally
+        {
+            _scrolling = false;
+        }
     }
 
     private TimelineViewModel? ViewModel => DataContext as TimelineViewModel;
+
+    private void OnDataContextChanged(object? sender, EventArgs e)
+    {
+        if (_rowsChangedHandler is not null && _rowsChangedHandler.Target is TimelineViewModel oldVm)
+            oldVm.Rows.CollectionChanged -= _rowsChangedHandler;
+
+        _rowsChangedHandler = null;
+        if (DataContext is TimelineViewModel vm)
+        {
+            _rowsChangedHandler = (_, args) =>
+            {
+                if (args.Action is NotifyCollectionChangedAction.Add or NotifyCollectionChangedAction.Reset)
+                    ScheduleScrollToBottom();
+            };
+            vm.Rows.CollectionChanged += _rowsChangedHandler;
+            _stickToBottom = true;
+            ScheduleScrollToBottom();
+        }
+    }
+
+    /// <summary>滚动条始终贴底，显示最新一条；合并同一 UI 帧内的多次变更，并在布局完成后执行以使用最新 Extent。</summary>
+    private void ScheduleScrollToBottom()
+    {
+        if (_scrollPending)
+            return;
+        _scrollPending = true;
+        Dispatcher.UIThread.Post(() =>
+        {
+            _scrollPending = false;
+            ScrollToBottomIfFollowing();
+        }, DispatcherPriority.Loaded);
+    }
 
     private void OnTogglePause(object? sender, RoutedEventArgs e)
     {
@@ -42,42 +133,24 @@ public partial class TimelineView : UserControl
     }
 
     private async void OnExportCsv(object? sender, RoutedEventArgs e) =>
-        await ExportAsync("导出时间轴日志", "serialx-log.csv", "*.csv", vm => vm.BuildCsv()).ConfigureAwait(true);
+        await ExportAsync("serialx-log", "csv", vm => vm.BuildCsv()).ConfigureAwait(true);
 
     private async void OnExportHex(object? sender, RoutedEventArgs e) =>
-        await ExportAsync("导出数据帧 HEX", "serialx-frames.txt", "*.txt", vm => vm.BuildHexDump()).ConfigureAwait(true);
+        await ExportAsync("serialx-frames", "txt", vm => vm.BuildHexDump()).ConfigureAwait(true);
 
-    private async Task ExportAsync(
-        string title,
-        string suggestedFileName,
-        string pattern,
-        Func<TimelineViewModel, string> buildText)
+    /// <summary>导出到运行目录下的 export 文件夹，按时间戳命名，避免覆盖。</summary>
+    private static string ExportDirectory => Path.Combine(AppContext.BaseDirectory, "export");
+
+    private async Task ExportAsync(string prefix, string extension, Func<TimelineViewModel, string> buildText)
     {
-        TimelineViewModel? vm = (DataContext as TimelineViewModel);
-        if (vm is null)
+        if (DataContext is not TimelineViewModel vm)
             return;
 
-        TopLevel? topLevel = TopLevel.GetTopLevel(this);
-        if (topLevel?.StorageProvider is not { } storage)
-            return;
-
-        var options = new FilePickerSaveOptions
-        {
-            Title = title,
-            SuggestedFileName = suggestedFileName,
-            FileTypeChoices =
-            [
-                new FilePickerFileType("文本文件") { Patterns = [pattern] },
-            ],
-        };
-
-        IStorageFile? file = await storage.SaveFilePickerAsync(options).ConfigureAwait(true);
-        if (file is null)
-            return;
-
-        await using Stream stream = await file.OpenWriteAsync().ConfigureAwait(true);
-        await using var writer = new StreamWriter(stream);
-        await writer.WriteAsync(buildText(vm)).ConfigureAwait(true);
+        Directory.CreateDirectory(ExportDirectory);
+        string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
+        string path = Path.Combine(ExportDirectory, $"{prefix}-{stamp}.{extension}");
+        await File.WriteAllTextAsync(path, buildText(vm), new UTF8Encoding(false)).ConfigureAwait(true);
+        vm.LastExportMessage = $"已导出：{path}";
     }
 
     private async void OnStartRecording(object? sender, RoutedEventArgs e)
@@ -103,25 +176,20 @@ public partial class TimelineView : UserControl
 
     private void OnStopRecording(object? sender, RoutedEventArgs e) => ViewModel?.StopRecording();
 
-    private async void OnExportText(object? sender, RoutedEventArgs e)
+    private async void OnExportText(object? sender, RoutedEventArgs e) =>
+        await ExportAsync("serialx-display", "txt", BuildDisplayText).ConfigureAwait(true);
+
+    private static string BuildDisplayText(TimelineViewModel vm)
     {
-        TimelineViewModel? vm = ViewModel;
-        if (vm is null || TopLevel.GetTopLevel(this)?.StorageProvider is not { } storage)
-            return;
-
-        IStorageFile? file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
-        {
-            Title = "另存显示内容",
-            SuggestedFileName = "serialx-display.txt",
-            FileTypeChoices = [new FilePickerFileType("文本文件") { Patterns = ["*.txt"] }],
-        }).ConfigureAwait(true);
-        if (file is null)
-            return;
-
-        await using Stream stream = await file.OpenWriteAsync().ConfigureAwait(true);
-        await using var writer = new StreamWriter(stream);
+        var sb = new StringBuilder();
         foreach (FrameRowModel row in vm.Rows)
-            await writer.WriteLineAsync($"{row.Index},{row.TimeText},{row.SessionId},{row.Direction},{row.Preview}").ConfigureAwait(true);
+        {
+            sb.Append(row.Index).Append(',').Append(row.TimeText).Append(',')
+              .Append(row.SessionId).Append(',').Append(row.Direction).Append(',')
+              .Append(row.Preview).AppendLine();
+        }
+
+        return sb.ToString();
     }
 
     private async void OnStartRedirect(object? sender, RoutedEventArgs e)

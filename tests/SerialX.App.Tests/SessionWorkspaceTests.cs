@@ -657,6 +657,22 @@ public sealed class SessionWorkspaceTests
     }
 
     [Fact]
+    public void SessionConfig_MqttAllowsEmptyTopics()
+    {
+        var vm = new SessionConfigViewModel(new SessionManager(_ => { }, _ => { }))
+        {
+            Kind = ConnectionKind.Mqtt,
+            Host = "broker.local",
+            PortNumber = 1883,
+            MqttPublishTopic = "",
+            MqttSubscribeTopic = "",
+        };
+
+        var transport = Assert.IsType<MqttTransport>(vm.BuildConfig().BuildTransport(10));
+        Assert.Equal("mqtt://broker.local:1883/(无订阅)", transport.Id);
+    }
+
+    [Fact]
     public async Task SessionTabBar_ReflectsStateAndCountsOnCreateAndSend()
     {
         var manager = new SessionManager(_ => { }, _ => { });
@@ -983,8 +999,8 @@ public sealed class SessionWorkspaceTests
             refresh!.Invoke(vm, new object?[] { null, EventArgs.Empty });
 
             string csv = vm.BuildCsv();
-            Assert.Contains("payload_hex", csv, StringComparison.Ordinal);
-            Assert.Contains("2,Tx,0.000,2,01 AB", csv, StringComparison.Ordinal);
+            Assert.StartsWith("#,时间,会话,方向,间隔,字节,内容", csv, StringComparison.Ordinal);
+            Assert.Contains($"2,Tx,0.000 ms,2,{vm.Rows[0].Preview}", csv, StringComparison.Ordinal);
             Assert.Equal("01 AB", vm.BuildHexDump().Trim());
             Assert.Equal("01 AB", TimelineViewModel.BuildCopyText(vm.Rows[0]));
             Assert.Equal(string.Empty, TimelineViewModel.BuildCopyText(null));
@@ -1067,6 +1083,28 @@ public sealed class SessionWorkspaceTests
             Assert.Equal("10.0.0.2", vm.Config.Host);
             Assert.Equal(9002, vm.Config.PortNumber);
             Assert.Equal(2, vm.Config.FrameLength);
+        }
+        finally
+        {
+            await vm.DisposeAsync();
+        }
+    }
+
+    [Fact]
+    public async Task MainWindow_MqttSession_DefaultsToPlaintextEncoding()
+    {
+        var vm = new MainWindowViewModel();
+        try
+        {
+            SessionHandle mqtt = vm.SessionManager.CreateClosedSession(new SessionConfigModel
+            {
+                Name = "mqtt",
+                Kind = ConnectionKind.Mqtt,
+            });
+
+            Assert.Equal(SendEncoding.Plaintext, vm.Timeline.ReceiveEncoding);
+            Assert.Equal(SendEncoding.Plaintext, vm.SendPanel.Encoding);
+            Assert.True(vm.SendPanel.IsMqttTarget);
         }
         finally
         {

@@ -57,7 +57,7 @@ $:
           type: git:release
           options:
             title: ${CNB_BRANCH}
-            description: SerialX ${CNB_BRANCH}
+            descriptionFromFile: CHANGELOG.md
             preRelease: false
             latest: true
 

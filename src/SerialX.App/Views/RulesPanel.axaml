@@ -38,7 +38,7 @@
         </ItemsControl.ItemTemplate>
       </ItemsControl>
 
-      <TextBlock Text="{Binding LastAction}" TextWrapping="Wrap" FontSize="12" Foreground="#888" />
+      <TextBlock Text="{Binding LastAction}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource SettingsSubtleBrush}" />
     </StackPanel>
   </ScrollViewer>
 </UserControl>

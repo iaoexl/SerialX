@@ -19,7 +19,7 @@
         <Button Grid.Column="2" Content="打开报告" Command="{Binding OpenReportCommand}" Margin="6,0,0,0" />
         <TextBlock Grid.Column="3" Text="{Binding CaseCount, StringFormat='用例 {0}'}" VerticalAlignment="Center" Margin="8,0,0,0" />
       </Grid>
-      <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="12" Foreground="#888" />
+      <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource SettingsSubtleBrush}" />
       <TextBlock Text="{Binding PassedCount, StringFormat='通过 {0}'}" FontSize="12" />
       <TextBlock Text="{Binding FailedCount, StringFormat='失败/超时 {0}'}" FontSize="12" />
     </StackPanel>

@@ -32,4 +32,61 @@ public sealed class UpdateServiceTests
     {
         Assert.Equal(expected, UpdateService.ReleaseUrl(feed));
     }
+
+    [Fact]
+    public void AppSettings_DefaultsToAutoCheckEnabled()
+    {
+        var settings = new AppSettings();
+
+        Assert.True(settings.AutoCheckUpdate);
+        Assert.Equal(UpdateFeed.GitHub, settings.UpdateFeed);
+        Assert.True(settings.ShouldCheck(DateTime.UtcNow));
+    }
+
+    [Fact]
+    public void AppSettings_ThrottlesAndPersists()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"serialx-settings-{Guid.NewGuid():N}.json");
+        try
+        {
+            DateTime now = DateTime.UtcNow;
+            AppSettings saved = new AppSettings().WithAutoCheck(true, UpdateFeed.Cnb).MarkChecked(now).SaveAndReturn(path);
+
+            Assert.Equal(TimeSpan.FromHours(1), AppSettings.CheckInterval);
+            Assert.False(saved.ShouldCheck(now.AddMinutes(59)));
+            Assert.True(saved.ShouldCheck(now.AddHours(1)));
+
+            AppSettings loaded = AppSettings.Load(path);
+            Assert.True(loaded.AutoCheckUpdate);
+            Assert.Equal(UpdateFeed.Cnb, loaded.UpdateFeed);
+            Assert.Equal(now, loaded.LastAutoCheckUtc);
+
+            AppSettings disabled = loaded.WithAutoCheck(false, UpdateFeed.Cnb).SaveAndReturn(path);
+            Assert.False(disabled.ShouldCheck(now.AddDays(2)));
+            Assert.False(AppSettings.Load(path).AutoCheckUpdate);
+        }
+        finally
+        {
+            if (File.Exists(path))
+                File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void AppSettings_LoadHandlesMissingOrCorruptFile()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), $"serialx-settings-{Guid.NewGuid():N}");
+        string path = Path.Combine(dir, "settings.json");
+        Directory.CreateDirectory(dir);
+        try
+        {
+            Assert.True(AppSettings.Load(path).AutoCheckUpdate);
+            File.WriteAllText(path, "{not json");
+            Assert.True(AppSettings.Load(path).AutoCheckUpdate);
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
 }

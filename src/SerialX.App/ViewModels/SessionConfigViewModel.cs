@@ -13,7 +13,9 @@ public sealed partial class SessionConfigViewModel : ObservableObject
 {
     private readonly SessionManager _manager;
     private bool _syncingBaudRate;
+    private bool _syncingConfig;
     private ConnectionKind _lastKind = ConnectionKind.Loopback;
+    private MqttServerType _lastMqttServerType = MqttServerType.Mqtt;
 
     [ObservableProperty]
     private ConnectionKind _kind = ConnectionKind.Loopback;
@@ -85,6 +87,15 @@ public sealed partial class SessionConfigViewModel : ObservableObject
     private int _mqttQos = 1;
 
     [ObservableProperty]
+    private int? _mqttPublishQos;
+
+    [ObservableProperty]
+    private string _mqttServerTypeText = "mqtt://";
+
+    [ObservableProperty]
+    private string _mqttWebSocketPath = "/";
+
+    [ObservableProperty]
     private bool _enableBroadcast;
 
     [ObservableProperty]
@@ -142,7 +153,9 @@ public sealed partial class SessionConfigViewModel : ObservableObject
 
         CurrentSessionId = sessionId;
         CloseSessionCommand.NotifyCanExecuteChanged();
+        _syncingConfig = true;
         _lastKind = config.Kind;
+        _lastMqttServerType = config.MqttServerType;
         _syncingBaudRate = true;
         Kind = config.Kind;
         Name = config.Name;
@@ -168,6 +181,9 @@ public sealed partial class SessionConfigViewModel : ObservableObject
         MqttUserName = config.MqttUserName;
         MqttPassword = config.MqttPassword;
         MqttQos = config.MqttQos;
+        MqttPublishQos = config.MqttPublishQos;
+        MqttServerTypeText = config.MqttServerType.Scheme();
+        MqttWebSocketPath = string.IsNullOrWhiteSpace(config.MqttWebSocketPath) ? "/" : config.MqttWebSocketPath;
         EnableBroadcast = config.EnableBroadcast;
         ReadTimeoutMs = config.ReadTimeoutMs;
         FramerKind = config.FramerKind;
@@ -185,6 +201,8 @@ public sealed partial class SessionConfigViewModel : ObservableObject
         ReconnectDelayMs = config.ReconnectDelayMs;
         ConnectTimeoutMs = config.ConnectTimeoutMs;
         StatusMessage = $"已切换到会话 {config.Name}";
+        _syncingConfig = false;
+        OnPropertyChanged(nameof(IsMqttWebSocket));
     }
 
     public IReadOnlyList<ConnectionKind> ConnectionKinds { get; } = Enum.GetValues<ConnectionKind>();
@@ -216,7 +234,39 @@ public sealed partial class SessionConfigViewModel : ObservableObject
 
     public bool ShowLocalBindAddress => IsTcpServer || IsUdp;
 
-    public IReadOnlyList<int> MqttQosValues { get; } = [0, 1, 2];
+    public IReadOnlyList<MqttQosOption> MqttQosValues { get; } = MqttQosOption.Options;
+
+    public MqttQosOption SelectedMqttQosOption
+    {
+        get => MqttQosOption.FromValue(MqttQos);
+        set => MqttQos = value.Value;
+    }
+
+    partial void OnMqttQosChanged(int value) => OnPropertyChanged(nameof(SelectedMqttQosOption));
+
+    public IReadOnlyList<string> MqttServerTypes { get; } = ["mqtt://", "mqtts://", "ws://", "wss://"];
+
+    public MqttServerType SelectedMqttServerType => ParseMqttServerType(MqttServerTypeText);
+
+    public bool IsMqttWebSocket => IsMqtt && SelectedMqttServerType.IsWebSocket();
+
+    private static MqttServerType ParseMqttServerType(string value) => value switch
+    {
+        "mqtts://" => MqttServerType.Mqtts,
+        "ws://" => MqttServerType.Ws,
+        "wss://" => MqttServerType.Wss,
+        _ => MqttServerType.Mqtt,
+    };
+
+    partial void OnMqttServerTypeTextChanged(string value)
+    {
+        MqttServerType selected = ParseMqttServerType(value);
+        if (!_syncingConfig && IsMqtt && PortNumber == _lastMqttServerType.DefaultPort())
+            PortNumber = selected.DefaultPort();
+        _lastMqttServerType = selected;
+        OnPropertyChanged(nameof(SelectedMqttServerType));
+        OnPropertyChanged(nameof(IsMqttWebSocket));
+    }
 
     public string RemoteHostLabel => Kind switch
     {
@@ -299,9 +349,9 @@ public sealed partial class SessionConfigViewModel : ObservableObject
     {
         if (value == ConnectionKind.Mqtt && _lastKind != ConnectionKind.Mqtt)
         {
-            PortNumber = 1883;
+            PortNumber = SelectedMqttServerType.DefaultPort();
         }
-        else if (_lastKind == ConnectionKind.Mqtt && value != ConnectionKind.Mqtt && PortNumber == 1883)
+        else if (_lastKind == ConnectionKind.Mqtt && value != ConnectionKind.Mqtt && PortNumber == SelectedMqttServerType.DefaultPort())
         {
             PortNumber = 9000;
         }
@@ -318,6 +368,7 @@ public sealed partial class SessionConfigViewModel : ObservableObject
         OnPropertyChanged(nameof(RemoteHostLabel));
         OnPropertyChanged(nameof(LocalAddressLabel));
         OnPropertyChanged(nameof(PortLabel));
+        OnPropertyChanged(nameof(IsMqttWebSocket));
     }
 
     public SessionConfigModel BuildConfig() => new()
@@ -344,6 +395,9 @@ public sealed partial class SessionConfigViewModel : ObservableObject
         MqttUserName = MqttUserName,
         MqttPassword = MqttPassword,
         MqttQos = MqttQos,
+        MqttPublishQos = MqttPublishQos,
+        MqttServerType = SelectedMqttServerType,
+        MqttWebSocketPath = string.IsNullOrWhiteSpace(MqttWebSocketPath) ? "/" : MqttWebSocketPath,
         EnableBroadcast = EnableBroadcast,
         ReadTimeoutMs = ReadTimeoutMs,
         FramerKind = FramerKind,

@@ -10,7 +10,7 @@
       <ComboBox ItemsSource="{Binding Targets}" SelectedItem="{Binding SelectedSource}" Width="110" />
       <TextBlock Text="句子类型" VerticalAlignment="Center" />
       <ComboBox ItemsSource="{Binding SentenceTypes}" SelectedItem="{Binding SelectedType}" Width="80" />
-      <TextBlock Text="{Binding StatusMessage}" FontSize="12" Foreground="#888" VerticalAlignment="Center" />
+      <TextBlock Text="{Binding StatusMessage}" FontSize="12" Foreground="{DynamicResource SettingsSubtleBrush}" VerticalAlignment="Center" />
     </WrapPanel>
 
     <Border Grid.Row="1" CornerRadius="6" BorderThickness="1" BorderBrush="#33808080" ClipToBounds="True">

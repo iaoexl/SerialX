@@ -31,11 +31,12 @@
       <Setter Property="Stroke" Value="White" />
     </Style>
     <Style Selector="Button.NavButton">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
       <Setter Property="HorizontalContentAlignment" Value="Left" />
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="Padding" Value="12,8" />
-      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="CornerRadius" Value="0" />
     </Style>
     <Style Selector="Button.NavButton:pointerover /template/ ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource TitleBarHoverBrush}" />
@@ -80,7 +81,7 @@
 
       <Border Grid.Column="0" Background="{DynamicResource SettingsCardBrush}"
               BorderBrush="{DynamicResource SettingsBorderBrush}" BorderThickness="0,0,1,0">
-        <StackPanel Margin="10,16,10,0" Spacing="4">
+        <StackPanel Margin="0,12,0,0" Spacing="4">
           <Button x:Name="GeneralNav" Classes="NavButton" Click="OnGeneralClick">
             <StackPanel Orientation="Horizontal" Spacing="10">
               <Path Width="16" Height="16" Stretch="Uniform"
@@ -178,9 +179,12 @@
               <Border Background="{DynamicResource SettingsCardBrush}" CornerRadius="8"
                       BorderBrush="{DynamicResource SettingsBorderBrush}" BorderThickness="1">
                 <StackPanel Spacing="12" Margin="16">
+                  <CheckBox x:Name="AutoCheckUpdateOption" Content="启动时自动检查更新（每小时一次）"
+                            IsChecked="True" Click="OnAutoCheckUpdateClick" />
                   <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                     <TextBlock Text="更新源" VerticalAlignment="Center" />
-                    <ComboBox x:Name="UpdateSource" Grid.Column="1" Width="140" SelectedIndex="0">
+                    <ComboBox x:Name="UpdateSource" Grid.Column="1" Width="140" SelectedIndex="0"
+                              SelectionChanged="OnUpdateSourceChanged">
                       <ComboBoxItem Content="GitHub" />
                       <ComboBoxItem Content="CNB" />
                     </ComboBox>

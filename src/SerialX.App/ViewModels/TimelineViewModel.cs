@@ -77,10 +77,22 @@ public sealed partial class TimelineViewModel : ObservableObject, IDisposable
     private double _uiRefreshHz;
 
     [ObservableProperty]
+    private string _lastExportMessage = string.Empty;
+
+    [ObservableProperty]
     private bool _isPaused;
 
     [ObservableProperty]
-    private bool _isAsciiDisplay;
+    private SendEncoding _receiveEncoding = SendEncoding.Hex;
+
+    public IReadOnlyList<SendEncoding> ReceiveEncodings { get; } = Enum.GetValues<SendEncoding>();
+
+    /// <summary>兼容旧的 HEX/ASCII 二值显示开关；与接收编码联动。</summary>
+    public bool IsAsciiDisplay
+    {
+        get => ReceiveEncoding != SendEncoding.Hex;
+        set => ReceiveEncoding = value ? SendEncoding.Plaintext : SendEncoding.Hex;
+    }
 
     [ObservableProperty]
     private bool _autoWrap = true;
@@ -235,9 +247,10 @@ public sealed partial class TimelineViewModel : ObservableObject, IDisposable
         frame.Payload.Length,
         deltaMs,
         frame.Payload.ToArray(),
-        IsAsciiDisplay,
+        ReceiveEncoding != SendEncoding.Hex,
         AutoWrap,
-        DateTimeOffset.Now);
+        DateTimeOffset.Now,
+        ReceiveEncoding);
 
     /// <summary>开始录制时间轴帧到 .sxcap；重复调用会先停止当前录制。</summary>
     public void StartRecording(string path, int? ringMb = null)
@@ -370,25 +383,31 @@ public sealed partial class TimelineViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private long _injectedByProbe;
 
-    /// <summary>把当前时间轴导出为 CSV 日志。</summary>
+    /// <summary>把当前时间轴导出为 CSV 日志，列与内容均与显示窗口一致（所见即所得）。</summary>
     public string BuildCsv()
     {
         var sb = new StringBuilder();
-        sb.AppendLine("index,time_ns,time,session,direction,delta_ms,length,payload_hex");
+        sb.AppendLine("#,时间,会话,方向,间隔,字节,内容");
         foreach (FrameRowModel row in Rows)
         {
             sb.Append(row.Index).Append(',')
-              .Append(row.TsNs).Append(',')
-              .Append(row.TimeText).Append(',')
+              .Append(CsvField(row.TimeText)).Append(',')
               .Append(row.SessionId).Append(',')
               .Append(row.Direction).Append(',')
-              .Append(row.DeltaMs.ToString("F3", CultureInfo.InvariantCulture)).Append(',')
+              .Append(CsvField(row.DeltaText)).Append(',')
               .Append(row.Length).Append(',')
-              .Append(row.PayloadHex)
+              .Append(CsvField(row.Preview))
               .AppendLine();
         }
 
         return sb.ToString();
+    }
+
+    private static string CsvField(string value)
+    {
+        if (value.IndexOfAny([',', '"', '\r', '\n']) < 0)
+            return value;
+        return "\"" + value.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
     }
 
     /// <summary>把当前数据帧导出为逐行 HEX。</summary>
@@ -564,8 +583,13 @@ public sealed class RangeObservableCollection<T> : ObservableCollection<T>
     public void AddRange(IEnumerable<T> items)
     {
         var list = (List<T>)Items;
+        int start = list.Count;
         list.AddRange(items);
-        OnCollectionChanged(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
+        if (list.Count == start)
+            return;
+        // 使用 Add 而非 Reset，虚拟化面板才能按新增项累加 Extent 并正确贴底。
+        OnCollectionChanged(new NotifyCollectionChangedEventArgs(
+            NotifyCollectionChangedAction.Add, list.GetRange(start, list.Count - start), start));
     }
 
     public void TrimStart(int count)
@@ -574,7 +598,13 @@ public sealed class RangeObservableCollection<T> : ObservableCollection<T>
             return;
 
         var list = (List<T>)Items;
-        list.RemoveRange(0, Math.Min(count, list.Count));
-        OnCollectionChanged(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
+        int actual = Math.Min(count, list.Count);
+        if (actual <= 0)
+            return;
+
+        var removed = list.GetRange(0, actual);
+        list.RemoveRange(0, actual);
+        OnCollectionChanged(new NotifyCollectionChangedEventArgs(
+            NotifyCollectionChangedAction.Remove, removed, 0));
     }
 }

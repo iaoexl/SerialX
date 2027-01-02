@@ -1,17 +1,11 @@
 using System.Globalization;
-using System.Text;
+using SerialX.App.Services;
 
 namespace SerialX.App.Models;
 
 /// <summary>时间轴中的一行。不可变，便于虚拟列表安全复用。</summary>
 public sealed class FrameRowModel
 {
-    private const int MaxPreviewBytes = 32;
-    private const int MaxPreviewChars = 64;
-
-    private static readonly UTF8Encoding StrictUtf8 = new(false, true);
-    private static readonly Encoding StrictGbk = CreateStrictGbk();
-
     public FrameRowModel(
         int index,
         ulong tsNs,
@@ -22,7 +16,8 @@ public sealed class FrameRowModel
         byte[] payload,
         bool asciiPreview = false,
         bool autoWrap = true,
-        DateTimeOffset? capturedAt = null)
+        DateTimeOffset? capturedAt = null,
+        SendEncoding? displayEncoding = null)
     {
         Index = index;
         TsNs = tsNs;
@@ -32,6 +27,7 @@ public sealed class FrameRowModel
         DeltaMs = deltaMs;
         Payload = payload;
         AsciiPreview = asciiPreview;
+        DisplayEncoding = displayEncoding ?? (asciiPreview ? SendEncoding.Plaintext : SendEncoding.Hex);
         AutoWrap = autoWrap;
         CapturedAt = capturedAt ?? DateTimeOffset.Now;
     }
@@ -60,58 +56,16 @@ public sealed class FrameRowModel
     /// <summary>创建该行时选定的显示模式；历史行不随模式切换被改写。</summary>
     public bool AsciiPreview { get; }
 
+    /// <summary>创建该行时选定的接收编码；历史行不随模式切换被改写。</summary>
+    public SendEncoding DisplayEncoding { get; }
+
     /// <summary>创建该行时选定的换行方式。</summary>
     public bool AutoWrap { get; }
 
-    public string Preview
-    {
-        get
-        {
-            if (AsciiPreview)
-            {
-                string text = DecodeText(Payload);
-                return text.Length > MaxPreviewChars
-                    ? text[..MaxPreviewChars] + " …"
-                    : text;
-            }
+    /// <summary>完整内容预览：按创建该行时选定的接收编码解码，不再截断。</summary>
+    public string Preview => PayloadDecoder.Decode(DisplayEncoding, Payload);
 
-            int count = Math.Min(Payload.Length, MaxPreviewBytes);
-            string hex = string.Join(' ', Payload.AsSpan(0, count).ToArray()
-                .Select(b => b.ToString("X2", CultureInfo.InvariantCulture)));
-            return Payload.Length > count ? hex + " …" : hex;
-        }
-    }
+    public string AsciiText => PayloadDecoder.Decode(SendEncoding.Plaintext, Payload);
 
-    public string AsciiText => DecodeText(Payload);
-
-    public string PayloadHex => string.Join(' ', Payload.Select(b => b.ToString("X2", CultureInfo.InvariantCulture)));
-
-    private static Encoding CreateStrictGbk()
-    {
-        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-        return Encoding.GetEncoding("GBK", EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
-    }
-
-    private static string DecodeText(ReadOnlySpan<byte> bytes)
-    {
-        try
-        {
-            return StrictUtf8.GetString(bytes);
-        }
-        catch (DecoderFallbackException)
-        {
-            // 继续尝试 GBK。
-        }
-
-        try
-        {
-            return StrictGbk.GetString(bytes);
-        }
-        catch (DecoderFallbackException)
-        {
-            // 最后回退到可打印 ASCII。
-        }
-
-        return string.Concat(bytes.ToArray().Select(b => b is >= 0x20 and <= 0x7E ? ((char)b).ToString() : "."));
-    }
+    public string PayloadHex => PayloadDecoder.ToHex(Payload);
 }

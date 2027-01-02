@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using SerialX.App.ViewModels;
 using SerialX.App.Views;
 
 namespace SerialX.App;
@@ -73,6 +74,16 @@ public partial class MainWindow : Window
         DarkGlyph.IsVisible = theme == Avalonia.Styling.ThemeVariant.Dark;
         SystemGlyph.IsVisible = theme == Avalonia.Styling.ThemeVariant.Default;
         LightGlyph.IsVisible = theme == Avalonia.Styling.ThemeVariant.Light;
+    }
+
+    protected override void OnOpened(EventArgs e)
+    {
+        base.OnOpened(e);
+        if (DataContext is MainWindowViewModel vm)
+        {
+            vm.EnsureDefaultSession();
+            _ = vm.AutoCheckForUpdatesAsync();
+        }
     }
 
     protected override async void OnClosed(EventArgs e)

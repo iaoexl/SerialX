@@ -86,6 +86,15 @@ public sealed class Session : ISession
     /// <summary>显示通道读取端，供测试观察丢弃行为；不属于 ISession 公共契约。</summary>
     internal ChannelReader<Frame> DisplayReader => _displayChannel.Reader;
 
+    /// <summary>暂停采集：为 true 时读循环丢弃新到帧，不递增采集计数、不投递给订阅者。</summary>
+    public bool IsPaused
+    {
+        get => Volatile.Read(ref _paused) != 0;
+        set => Volatile.Write(ref _paused, value ? 1 : 0);
+    }
+
+    private int _paused;
+
     /// <summary>读循环是否已因永久故障退出。只读，供应用调用者观察。</summary>
     public bool IsFaulted => Volatile.Read(ref _readLoopError) is not null;
 
@@ -118,7 +127,8 @@ public sealed class Session : ISession
 
             _opened = true;
             _readTask = ReadLoopAsync(_readCts.Token);
-            _framerPollTask = PollFramerAsync(_readCts.Token);
+            if (!_transport.PreserveMessageBoundary)
+                _framerPollTask = PollFramerAsync(_readCts.Token);
         }
     }
 
@@ -269,11 +279,18 @@ public sealed class Session : ISession
                     break; // Closed / Failed：对端已关闭或不可恢复
                 }
 
-                lock (_framerGate)
+                if (_transport.PreserveMessageBoundary)
                 {
-                    _framer.Append(buffer.AsSpan(0, read));
+                    Publish(CreateFrame(buffer.AsMemory(0, read)));
                 }
-                DrainFramer();
+                else
+                {
+                    lock (_framerGate)
+                    {
+                        _framer.Append(buffer.AsSpan(0, read));
+                    }
+                    DrainFramer();
+                }
             }
 
             lock (_framerGate)
@@ -362,6 +379,9 @@ public sealed class Session : ISession
 
     private void Publish(Frame frame)
     {
+        if (IsPaused)
+            return;
+
         Interlocked.Increment(ref _capturedCount);
 
         ExpectWaiter[] waiters;

@@ -35,10 +35,10 @@
       <CheckBox Content="允许网络" IsChecked="{Binding AllowNetwork}" />
       <CheckBox Content="允许文件访问" IsChecked="{Binding AllowFileSystem}" />
 
-      <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="12" Foreground="#888" />
+      <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource SettingsSubtleBrush}" />
       <TextBlock Text="{Binding LastExitCode, StringFormat='退出码 {0}'}" FontSize="12" />
       <TextBlock Text="{Binding LastDuration, StringFormat='耗时 {0}'}" FontSize="12" />
-      <TextBlock Text="脚本输出会以 EVENT 帧进入时间轴，不修改实时采集计数。" FontSize="12" Foreground="#888" />
+      <TextBlock Text="脚本输出会以 EVENT 帧进入时间轴，不修改实时采集计数。" FontSize="12" Foreground="{DynamicResource SettingsSubtleBrush}" />
 
     </StackPanel>
   </ScrollViewer>

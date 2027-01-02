@@ -10,6 +10,8 @@ namespace SerialX.App.Views;
 /// <summary>设置窗口：左侧「常规 / 关于」，右侧为对应内容（参照 pingviewer 设置样式）。</summary>
 public partial class SettingsWindow : Window
 {
+    private AppSettings _settings;
+
     public SettingsWindow()
     {
         InitializeComponent();
@@ -17,6 +19,9 @@ public partial class SettingsWindow : Window
         AboutVersion.Text = $"版本 {BuildStamp.Version}";
         AboutBuild.Text = $"构建 {BuildStamp.Commit} · {BuildStamp.Date}";
         UpdateHint.Text = $"当前版本 {BuildStamp.Version}　点击「检查更新」获取远端版本";
+        _settings = AppSettings.Load();
+        AutoCheckUpdateOption.IsChecked = _settings.AutoCheckUpdate;
+        UpdateSource.SelectedIndex = _settings.UpdateFeed == UpdateFeed.Cnb ? 1 : 0;
         UpdateThemeSelection();
         ShowGeneral();
     }
@@ -85,14 +90,28 @@ public partial class SettingsWindow : Window
 
     private void OnRepoClick(object? sender, RoutedEventArgs e) => OpenUrl("https://github.com/iaoexl/SerialX");
 
+    private UpdateFeed SelectedFeed => UpdateSource.SelectedIndex == 1 ? UpdateFeed.Cnb : UpdateFeed.GitHub;
+
+    private void PersistUpdateSettings() =>
+        _settings = _settings.WithAutoCheck(AutoCheckUpdateOption.IsChecked == true, SelectedFeed).SaveAndReturn();
+
+    private void OnAutoCheckUpdateClick(object? sender, RoutedEventArgs e) => PersistUpdateSettings();
+
+    private void OnUpdateSourceChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (IsLoaded)
+            PersistUpdateSettings();
+    }
+
     private async void OnCheckUpdateClick(object? sender, RoutedEventArgs e)
     {
         if (sender is Button button)
             button.IsEnabled = false;
         UpdateHint.Text = "正在检查远端版本…";
 
-        var source = UpdateSource.SelectedIndex == 1 ? UpdateFeed.Cnb : UpdateFeed.GitHub;
+        var source = SelectedFeed;
         var result = await UpdateService.CheckAsync(source);
+        _settings = _settings.MarkChecked(DateTime.UtcNow).SaveAndReturn();
 
         if (result.Error is not null)
         {

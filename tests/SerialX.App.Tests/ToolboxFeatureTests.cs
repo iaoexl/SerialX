@@ -275,6 +275,21 @@ public sealed class ToolboxFeatureTests
     }
 
     [Fact]
+    public void FrameRowModel_Preview_IsNotTruncated()
+    {
+        string text = "{\"reference\":\"50adb108-e8db-4c8c-954a-aac560a0c704\",\"confirmed\":true}";
+        byte[] ascii = Encoding.UTF8.GetBytes(text);
+        var asciiRow = new FrameRowModel(1, 0, 1, "Rx", ascii.Length, 0, ascii, asciiPreview: true);
+        Assert.Equal(text, asciiRow.Preview);
+        Assert.DoesNotContain("…", asciiRow.Preview);
+
+        byte[] hex = Enumerable.Range(0, 120).Select(i => (byte)i).ToArray();
+        var hexRow = new FrameRowModel(2, 0, 1, "Rx", hex.Length, 0, hex);
+        Assert.Equal(hexRow.PayloadHex, hexRow.Preview);
+        Assert.DoesNotContain("…", hexRow.Preview);
+    }
+
+    [Fact]
     public async Task Jt808ViewModel_GenerateLocationAndParse_UpdatesCoordinates()
     {
         await using var manager = new SessionManager(_ => { }, _ => { });

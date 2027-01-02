@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SerialX.App.Models;
 using SerialX.Core;
 using SerialX.Core.Transport;
 
@@ -22,7 +23,10 @@ public sealed partial class SessionTabViewModel : ObservableObject
 
     public ushort Id { get; }
 
-    public string Name { get; }
+    [ObservableProperty]
+    private string _name;
+
+    partial void OnNameChanged(string value) => OnPropertyChanged(nameof(DisplayText));
 
     /// <summary>标签标题：编号:名称，例如 1:新会话。</summary>
     public string DisplayText => $"{Id}:{Name}";
@@ -152,6 +156,7 @@ public sealed partial class SessionTabBarViewModel : ObservableObject
         {
             if (existing.TryGetValue(handle.Id, out SessionTabViewModel? tab))
             {
+                tab.Name = handle.Name;
                 tab.State = handle.State;
                 tab.IsFaulted = handle.IsFaulted;
                 SessionStatsSnapshot snapshot = handle.Session.GetStatsSnapshot();
@@ -176,15 +181,9 @@ public sealed partial class SessionTabBarViewModel : ObservableObject
             }
         }
 
-        // 已关闭的标签保留供编辑配置，但不自动成为发送目标。
+        // 尊重管理器决定的活动会话（包括已关闭标签，供切回编辑配置），不主动改写。
         ushort? active = Manager.ActiveSessionId;
-        if (active is not { } current || !Tabs.Any(t => t.Id == current && t.State != TransportState.Closed))
-        {
-            active = Tabs.FirstOrDefault(t => t.State != TransportState.Closed)?.Id;
-            Manager.SetActiveSession(active);
-        }
-
-        SelectedId = active;
+        SelectedId = active is { } current && Tabs.Any(t => t.Id == current) ? active : null;
         SelectedTab = Tabs.FirstOrDefault(t => t.Id == SelectedId);
         foreach (SessionTabViewModel tab in Tabs)
         {
@@ -202,6 +201,15 @@ public sealed partial class SessionTabBarViewModel : ObservableObject
         {
             item.IsSelected = item.Id == tab.Id;
         }
+    }
+
+    [RelayCommand]
+    private void AddSession()
+    {
+        Manager.CreateClosedSession(new SessionConfigModel
+        {
+            Name = $"新会话{Manager.Sessions.Count + 1}",
+        });
     }
 
     [RelayCommand]

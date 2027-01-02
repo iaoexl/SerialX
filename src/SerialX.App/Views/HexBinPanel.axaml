@@ -17,7 +17,7 @@
       <Button Content="选择输出" Click="OnPickOutput" />
       <Button Content="转换" Click="OnConvert" IsEnabled="{Binding !IsBusy}" />
     </StackPanel>
-    <TextBlock Text="{Binding StatusMessage}" FontSize="12" Foreground="#888" />
+    <TextBlock Text="{Binding StatusMessage}" FontSize="12" Foreground="{DynamicResource SettingsSubtleBrush}" />
   </StackPanel>
 
 </UserControl>

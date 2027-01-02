@@ -68,6 +68,13 @@ public sealed class SessionConfigModel
 
     public int MqttQos { get; set; } = 1;
 
+    /// <summary>发送区选用的发布 QoS（null 表示跟随订阅 QoS）；运行时可修改并随配置保留。</summary>
+    public int? MqttPublishQos { get; set; }
+
+    public MqttServerType MqttServerType { get; set; } = MqttServerType.Mqtt;
+
+    public string MqttWebSocketPath { get; set; } = "/";
+
     public bool EnableBroadcast { get; set; }
 
     public int ReadTimeoutMs { get; set; } = 200;
@@ -152,10 +159,12 @@ public sealed class SessionConfigModel
                 return new UdpTransport(local, remote, EnableBroadcast, ReadTimeoutMs);
 
             case ConnectionKind.Mqtt:
-                return new MqttTransport(new MqttTransportOptions
+                MqttTransport transport = new(new MqttTransportOptions
                 {
                     Host = Host,
                     Port = PortNumber,
+                    ServerType = MqttServerType,
+                    WebSocketPath = MqttWebSocketPath,
                     PublishTopic = MqttPublishTopic,
                     SubscribeTopic = MqttSubscribeTopic,
                     ClientId = MqttClientId,
@@ -175,6 +184,9 @@ public sealed class SessionConfigModel
                         _ => throw new InvalidOperationException("MQTT QoS 只能是 0、1 或 2。"),
                     },
                 });
+                if (MqttPublishQos is { } publishQos)
+                    transport.PublishQos = publishQos;
+                return transport;
 
             default:
                 throw new InvalidOperationException($"未知连接类型：{Kind}");

@@ -15,10 +15,10 @@
       </Grid>
 
       <TextBlock Text="会话" FontSize="12" />
-      <TextBlock Text="{Binding SessionSummary}" TextWrapping="Wrap" FontSize="12" Foreground="#888" />
+      <TextBlock Text="{Binding SessionSummary}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource SettingsSubtleBrush}" />
 
       <TextBlock Text="{Binding FrameCount, StringFormat='总帧数 {0}'}" FontSize="12" />
-      <TextBlock Text="{Binding TimeRange}" TextWrapping="Wrap" FontSize="12" Foreground="#888" />
+      <TextBlock Text="{Binding TimeRange}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource SettingsSubtleBrush}" />
       <TextBlock Text="{Binding Position, StringFormat='当前帧 {0}'}" FontSize="12" />
 
       <StackPanel Orientation="Horizontal" Spacing="6">
@@ -43,7 +43,7 @@
         <Button Content="导出 HEX" Click="Export_Click" Tag="hex" />
       </StackPanel>
 
-      <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="12" Foreground="#888" />
+      <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource SettingsSubtleBrush}" />
 
     </StackPanel>
   </ScrollViewer>

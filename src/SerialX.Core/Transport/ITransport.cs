@@ -34,4 +34,10 @@ public interface ITransport : IAsyncDisposable
     /// 返回 0 表示对端已关闭。
     /// </summary>
     ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// 传输是否自带消息边界（如 MQTT）。为 true 时 <see cref="SerialX.Core.Session"/>
+    /// 跳过分帧器，每次 <see cref="ReadAsync"/> 返回的内容即为一帧，避免空闲分帧引入延迟与粘包。
+    /// </summary>
+    bool PreserveMessageBoundary => false;
 }
